@@ -57,23 +57,23 @@ export function validateLead(lead: LeadValues): LeadErrors {
   const errors: LeadErrors = {};
 
   if (lead.empresa.length < 2) {
-    errors.empresa = "Escribe el nombre de tu empresa.";
+    errors.empresa = "Escriba el nombre de su empresa.";
   }
   if (lead.contacto.length < 2) {
-    errors.contacto = "Escribe tu nombre.";
+    errors.contacto = "Escriba su nombre.";
   }
 
   const digits = lead.telefono.replace(/\D/g, "");
   if (!lead.telefono) {
-    errors.telefono = "Escribe un número de teléfono.";
+    errors.telefono = "Escriba un número de teléfono.";
   } else if (!phonePattern.test(lead.telefono) || digits.length < 10 || digits.length > 15) {
-    errors.telefono = "Revisa el número: debe tener al menos 10 dígitos.";
+    errors.telefono = "Revise el número: debe tener al menos 10 dígitos.";
   }
 
   if (!lead.correo) {
-    errors.correo = "Escribe tu correo electrónico.";
+    errors.correo = "Escriba su correo electrónico.";
   } else if (!emailPattern.test(lead.correo)) {
-    errors.correo = "Revisa el correo: parece incompleto.";
+    errors.correo = "Revise el correo: parece incompleto.";
   }
 
   return errors;

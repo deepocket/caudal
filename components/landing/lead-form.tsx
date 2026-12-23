@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
-import { ArrowRight, Check, LoaderCircle } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import { submitLead } from "@/lib/leads/actions";
 import {
   initialLeadState,
@@ -18,7 +18,7 @@ const fieldOrder: LeadField[] = ["empresa", "contacto", "telefono", "correo", "e
 const domId = (field: LeadField) => `lead-${field}`;
 
 const inputClass =
-  "w-full rounded-lg border border-black/10 bg-background px-3.5 text-[15px] text-ink transition-colors outline-none placeholder:text-ink-soft/70 focus:border-moss focus:ring-3 focus:ring-moss/15 aria-invalid:border-red-700/60 aria-invalid:focus:ring-red-700/10";
+  "w-full rounded-md border border-input bg-background px-3 text-base outline-none placeholder:text-muted-foreground focus-visible:border-foreground focus-visible:ring-1 focus-visible:ring-foreground aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive";
 
 function Field({
   id,
@@ -37,13 +37,13 @@ function Field({
 }) {
   return (
     <div className={className}>
-      <label htmlFor={domId(id)} className="flex items-baseline justify-between text-[14px] font-medium text-ink">
+      <label htmlFor={domId(id)} className="flex items-baseline justify-between text-sm font-medium">
         {label}
-        {hint ? <span className="text-[13px] font-normal text-muted-foreground">{hint}</span> : null}
+        {hint ? <span className="font-normal text-muted-foreground">{hint}</span> : null}
       </label>
       <div className="mt-2">{children}</div>
       {error ? (
-        <p id={`${domId(id)}-error`} className="mt-1.5 text-[13px] text-red-700">
+        <p id={`${domId(id)}-error`} className="mt-1.5 text-sm text-destructive">
           {error}
         </p>
       ) : null}
@@ -76,24 +76,13 @@ export function LeadForm() {
 
   if (state.status === "success") {
     return (
-      <div
-        role="status"
-        className="rounded-2xl border border-black/[0.08] bg-card p-7 md:p-10"
-      >
-        <span className="grid size-11 place-items-center rounded-full bg-mint text-brand">
-          <Check className="size-5" strokeWidth={2.5} aria-hidden />
-        </span>
-        <h3
-          ref={doneRef}
-          tabIndex={-1}
-          className="mt-6 text-[1.6rem] leading-tight font-medium tracking-[-0.03em] text-ink outline-none"
-        >
+      <div role="status" className="border-t pt-6">
+        <h3 ref={doneRef} tabIndex={-1} className="titulo outline-none">
           Listo, {state.contacto}.
         </h3>
-        <p className="mt-3 text-[16px] leading-relaxed text-muted-foreground">
-          Te enviamos una confirmación a{" "}
-          <span className="font-medium text-ink">{state.correo}</span>. Te contactaremos para
-          agendar tu demo.
+        <p className="cuerpo mt-3 max-w-[32em] text-muted-foreground">
+          Le enviamos una confirmación a <span className="text-foreground">{state.correo}</span>. Nos
+          comunicaremos con usted para agendar la demo.
         </p>
       </div>
     );
@@ -103,11 +92,7 @@ export function LeadForm() {
   const values = state.status === "invalid" || state.status === "error" ? state.values : undefined;
 
   return (
-    <form
-      action={formAction}
-      noValidate
-      className="relative rounded-2xl border border-black/[0.08] bg-card p-6 md:p-8"
-    >
+    <form action={formAction} noValidate className="relative">
       <div className="grid gap-5 sm:grid-cols-2">
         <Field id="empresa" label="Nombre de la empresa" error={errors.empresa}>
           <input
@@ -154,7 +139,7 @@ export function LeadForm() {
         </Field>
         <Field
           id="extra"
-          label="Agregar algo extra"
+          label="Cuéntenos de su operación"
           hint="Opcional"
           error={errors.extra}
           className="sm:col-span-2"
@@ -163,7 +148,7 @@ export function LeadForm() {
             {...fieldProps("extra", errors, values)}
             rows={4}
             maxLength={2000}
-            placeholder="Qué vendes, cuántas personas operan, qué te gustaría resolver…"
+            placeholder="Qué vende, cuántas personas la operan, qué quiere resolver"
             className={cn(inputClass, "resize-y py-3 leading-relaxed")}
           />
         </Field>
@@ -171,12 +156,12 @@ export function LeadForm() {
 
       {/* Honeypot: hidden from people and assistive tech; bots fill it. */}
       <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
-        <label htmlFor="lead-website">No llenes este campo</label>
+        <label htmlFor="lead-website">No llene este campo</label>
         <input id="lead-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
       {state.status === "error" ? (
-        <p role="alert" className="mt-6 rounded-lg bg-red-50 px-4 py-3 text-[14px] leading-snug text-red-800">
+        <p role="alert" className="mt-6 text-sm text-destructive">
           {state.message}{" "}
           <a href={`mailto:${site.email}`} className="font-medium underline underline-offset-2">
             {site.email}
@@ -188,7 +173,7 @@ export function LeadForm() {
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex h-12 items-center gap-2 rounded-md bg-brand px-5 text-[15px] font-medium text-primary-foreground transition-colors hover:bg-brand/90 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-70"
+          className="inline-flex h-12 items-center gap-2 rounded-md bg-primary px-6 text-base font-medium text-primary-foreground transition-[background-color,scale] duration-150 outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-[0.98] disabled:opacity-70"
         >
           {pending ? (
             <>
@@ -196,14 +181,11 @@ export function LeadForm() {
               Enviando…
             </>
           ) : (
-            <>
-              Enviar solicitud
-              <ArrowRight className="size-4" aria-hidden />
-            </>
+            "Enviar solicitud"
           )}
         </button>
         <p aria-live="polite" className="sr-only">
-          {pending ? "Enviando tu solicitud" : ""}
+          {pending ? "Enviando su solicitud" : ""}
         </p>
       </div>
     </form>

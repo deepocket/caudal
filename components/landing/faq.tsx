@@ -1,55 +1,30 @@
 import { Plus } from "lucide-react";
-import { CallLink } from "@/components/landing/call-link";
-import { Band, TwoTone } from "@/components/landing/frame";
+import { Section, twoColumns } from "@/components/landing/section";
 import { faq } from "@/lib/faq";
-import { hasPhone, site } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
 // Native <details>: answers stay in the HTML for search engines and agents,
 // and the accordion works without JavaScript.
 export function Faq() {
   return (
-    <Band id="preguntas" className="border-t border-rail bg-background" frameClassName="py-24 md:py-32">
-      <div className="grid gap-12 lg:grid-cols-[1fr_1.45fr] lg:gap-20">
-        <div>
-          <TwoTone
-            className="text-[2rem] leading-[1.1] md:text-[2.6rem]"
-            strong="Preguntas frecuentes."
-            soft="Lo que conviene saber antes de agendar una demo."
-          />
-          <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
-            ¿Otra duda?{" "}
-            {hasPhone ? (
-              <>
-                Llámanos al <CallLink className="font-medium text-ink underline-offset-4 hover:underline" />{" "}
-                o escríbenos a{" "}
-              </>
-            ) : (
-              "Escríbenos a "
-            )}
-            <a href={`mailto:${site.email}`} className="font-medium text-ink underline-offset-4 hover:underline">
-              {site.email}
-            </a>
-            .
-          </p>
-        </div>
-
-        <div className="border-b border-rail">
+    <Section id="preguntas" phrase="Preguntas frecuentes.">
+      <div className={twoColumns}>
+        <div className="border-b md:col-start-2">
           {faq.map((item) => (
-            <details key={item.question} className="group border-t border-rail">
-              <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-6 text-[17px] leading-snug font-medium tracking-tight text-ink md:text-lg [&::-webkit-details-marker]:hidden">
-                <h3>{item.question}</h3>
+            <details key={item.question} className="group border-t">
+              <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-5 outline-none focus-visible:bg-muted [&::-webkit-details-marker]:hidden">
+                <h3 className="text-[1.0625rem] leading-[1.5] font-medium">{item.question}</h3>
                 <Plus
-                  className="mt-0.5 size-5 shrink-0 text-moss transition-transform duration-300 group-open:rotate-45"
+                  className="mt-0.5 mr-1 size-5 shrink-0 transition-transform duration-200 ease-salida group-open:rotate-45"
+                  strokeWidth={1.4}
                   aria-hidden
                 />
               </summary>
-              <p className="-mt-2 max-w-2xl pb-7 text-[16px] leading-relaxed text-muted-foreground">
-                {item.answer}
-              </p>
+              <p className={cn("cuerpo -mt-1 max-w-[36em] pb-6 text-muted-foreground")}>{item.answer}</p>
             </details>
           ))}
         </div>
       </div>
-    </Band>
+    </Section>
   );
 }

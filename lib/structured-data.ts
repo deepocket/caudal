@@ -58,10 +58,10 @@ export function structuredData() {
         areaServed: mexico,
         audience: {
           "@type": "BusinessAudience",
-          audienceType: "Distribuidoras de material quirúrgico e insumos médicos",
+          audienceType: "Distribuidoras de material quirúrgico y equipo médico",
           geographicArea: mexico,
         },
-        featureList: productModules.map((module) => `${module.title}: ${module.description}`),
+        featureList: productModules.map((module) => `${module.name}: ${module.description}`),
         // Monthly plans; the enterprise quote has no public price.
         offers: pricing.plans.map((amount) => ({
           "@type": "Offer",

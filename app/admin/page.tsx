@@ -22,16 +22,16 @@ export default async function AdminPage() {
 
   return (
     <>
-      <header className="border-b border-rail">
+      <header className="border-b">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 md:px-6">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/caudal-wordmark.svg" alt="caudal" width={107} height={40} className="h-7 w-auto" />
-          <span className="h-5 w-px bg-black/10" aria-hidden />
-          <h1 className="text-[15px] font-medium text-ink">Solicitudes</h1>
+          <span className="h-5 w-px bg-border" aria-hidden />
+          <h1 className="text-[15px] font-medium">Solicitudes</h1>
           <form action={logout} className="ml-auto">
             <button
               type="submit"
-              className="inline-flex h-9 items-center gap-2 rounded-md px-3 text-[14px] text-muted-foreground transition-colors hover:bg-black/5 hover:text-ink"
+              className="inline-flex h-9 items-center gap-2 rounded-md px-3 text-[14px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <LogOut className="size-4" aria-hidden />
               Salir

@@ -17,4 +17,4 @@ const pesos = new Intl.NumberFormat("es-MX", {
 export const price = (amount: number) => pesos.format(amount);
 
 /** One sentence for the FAQ, llms.txt and index.md. */
-export const pricingSummary = `El precio se ajusta a tu operación: hay planes desde ${price(pricing.plans[0])} y de ${price(pricing.plans[1])} al mes (${pricing.currency}), y una ${pricing.enterprise} para operaciones más grandes.`;
+export const pricingSummary = `Hay dos planes al mes: ${price(pricing.plans[0])} y ${price(pricing.plans[1])}, en pesos mexicanos. Para operaciones más grandes se hace una ${pricing.enterprise}.`;

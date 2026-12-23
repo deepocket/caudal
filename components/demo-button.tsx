@@ -1,25 +1,19 @@
-import { Button } from "@/components/ui/button";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-export function DemoButton({
-  className,
-  size = "header",
-}: {
-  className?: string;
-  size?: "header" | "hero";
-}) {
+/** The page's only call to action: always the same words, always the lead form. */
+export function DemoButton({ className, size = "header" }: { className?: string; size?: "header" | "hero" }) {
   return (
-    <Button
-      asChild
+    <a
+      href={site.demoHref}
+      data-cta="agendar-demo"
       className={cn(
-        "bg-brand text-primary-foreground hover:bg-brand/90 rounded-md font-medium shadow-none",
-        size === "header" && "h-9 px-3.5 text-sm",
-        size === "hero" && "h-12 px-5 text-[15px]",
+        "inline-flex shrink-0 items-center justify-center rounded-md bg-primary font-medium whitespace-nowrap text-primary-foreground transition-[background-color,scale] duration-150 outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-[0.98]",
+        size === "header" ? "h-10 px-4 text-sm" : "h-12 px-6 text-base",
         className,
       )}
     >
-      <a href={site.demoHref}>Agendar demo</a>
-    </Button>
+      Agendar demo
+    </a>
   );
 }

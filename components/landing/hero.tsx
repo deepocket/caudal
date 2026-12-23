@@ -1,39 +1,43 @@
-import { ArrowRight } from "lucide-react";
+import { CrmDemo } from "@/components/crm-demo/crm-demo";
 import { DemoButton } from "@/components/demo-button";
-import { Band, TwoTone } from "@/components/landing/frame";
+import { container, twoColumns } from "@/components/landing/section";
+import { site } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
+/** What it is, for whom, and the CRM itself ready to use: all on the first screen. */
 export function Hero() {
   return (
-    <Band frameClassName="pb-16 pt-14 md:pb-24 md:pt-28">
-      <a
-        href="#cifras"
-        className="group inline-flex flex-wrap items-center gap-x-2 text-[15px] text-ink"
-      >
-        <span className="font-medium">Nació dentro de una distribuidora real:</span>
-        <span className="text-muted-foreground transition-colors group-hover:text-ink">
-          ArtroConfort, San Luis Potosí
-        </span>
-        <ArrowRight
-          className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-          aria-hidden
-        />
-      </a>
-      <TwoTone
-        as="h1"
-        className="mt-8 max-w-[15em] text-[2.35rem] leading-[1.06] sm:text-6xl md:text-[4.4rem]"
-        strong="De la cotización al cobro, sin fugas."
-        soft="Caudal es el sistema de las distribuidoras de material quirúrgico: cotiza, compra, entrega con lote, timbra y cobra en un solo cauce."
-      />
-      <div className="mt-10 flex flex-wrap gap-3">
-        <DemoButton size="hero" />
-        <a
-          href="#producto"
-          className="inline-flex h-12 items-center gap-2 rounded-md border border-black/15 bg-card/70 px-5 text-[15px] font-medium text-ink backdrop-blur-sm transition-colors hover:bg-card"
-        >
-          Ver el producto
-          <ArrowRight className="size-4" aria-hidden />
-        </a>
+    <section aria-labelledby="titulo-principal" className={cn(container, "pt-9 pb-16 md:pt-14 md:pb-24")}>
+      <h1 id="titulo-principal" className="frase max-w-[17em]">
+        {site.headline}
+      </h1>
+      <div className={cn(twoColumns, "cuerpo mt-6 mb-9 text-muted-foreground md:mb-10")}>
+        <p className="mb-4 md:mb-0 md:pr-14">
+          Hecho dentro de una distribuidora.{" "}
+          <a
+            href="#artroconfort"
+            className="rounded-sm text-foreground underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            ArtroConfort lo usa todos los días
+          </a>
+          .
+        </p>
+        <p className="max-w-[36em]">
+          Cotice, compre, entregue con lote, facture y cobre en un solo lugar. Aquí abajo está el CRM, con
+          datos de ejemplo. Úselo: empiece por aceptar la venta C-0771.
+        </p>
       </div>
-    </Band>
+      <h2 className="sr-only">Demo interactivo del CRM</h2>
+      <div id="demo" className="max-sm:-mx-2">
+        <CrmDemo />
+      </div>
+      <div className={cn(twoColumns, "mt-4")}>
+        <p className="max-w-[44em] text-sm text-muted-foreground md:col-start-2">
+          Versión simplificada. El CRM completo también tiene Proveedores, Reportes, Tableros, Tareas,
+          Notas y Bitácora, y timbra ante el SAT.
+        </p>
+      </div>
+      <DemoButton size="hero" className="mt-8 w-full md:hidden" />
+    </section>
   );
 }

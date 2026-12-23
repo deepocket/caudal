@@ -8,45 +8,44 @@ export const faq = [
   {
     question: "¿Qué es Caudal?",
     answer:
-      "Caudal es un sistema para distribuidoras de material quirúrgico e insumos médicos en México. Junta en un solo lugar cotizaciones, compras, inventario con lote y caducidad, entregas, facturación CFDI 4.0 y cobranza.",
+      "Es un sistema para distribuidoras de material quirúrgico en México. Junta en un solo lugar cotizaciones, compras, inventario con lote y caducidad, entregas, facturación CFDI 4.0 y cobranza.",
   },
   {
-    question: "¿Para qué tipo de empresas es?",
+    question: "¿Sirve para un hospital o un consultorio?",
     answer:
-      "Para distribuidoras que venden insumos y equipo médico a cirujanos, clínicas, hospitales y otras distribuidoras, sobre todo en artroscopía, ortopedia y especialidades afines: material estéril con lote y caducidad, equipo nuevo o reacondicionado y proveedores extranjeros.",
+      "Caudal está hecho para quien les vende. Para una distribuidora, el hospital, la clínica y el cirujano son sus clientes, y así aparecen en el sistema.",
   },
   {
     question: "¿Caudal timbra facturas CFDI 4.0?",
     answer:
-      "Sí. La factura se timbra desde la misma cotización a través de un proveedor autorizado de certificación (PAC). Antes de timbrar, Caudal revisa los datos del cliente; maneja PUE y PPD, complementos de pago con su fecha límite, cancelaciones con motivo del SAT y refacturación.",
+      "Sí. La factura se timbra desde la misma venta, a través de un proveedor autorizado de certificación (PAC). Maneja PUE y PPD, complementos de pago, notas de crédito, cancelaciones con el motivo del SAT y refacturación.",
+  },
+  {
+    question: "¿Puedo registrar pagos parciales?",
+    answer:
+      "Sí. Cada abono guarda su monto, fecha, forma de pago y referencia, y el saldo se actualiza al momento. Si la factura es PPD, cada pago lleva su complemento.",
   },
   {
     question: "¿Cómo controla los lotes y las caducidades?",
     answer:
-      "Cada lote se registra con su caducidad y la cámara del teléfono puede leer el código GS1 de la caja. Al aceptar una cotización se aparta primero lo que caduca antes, y cada pieza entregada queda ligada a su lote, a su cliente y a su cotización.",
+      "Cada lote se registra con su caducidad, y la cámara del teléfono puede leer el código GS1 de la caja. Al aceptar una venta sale primero lo que caduca antes. Cada pieza entregada queda ligada a su lote, a su cliente y a su cotización.",
   },
   {
-    question: "¿Sirve si compro a proveedores extranjeros?",
+    question: "¿Sirve si compro en dólares?",
     answer:
-      "Sí. Subes el PDF de la factura del proveedor, en inglés y en dólares: Caudal lo lee, traduce las partidas al español, convierte con tu tipo de cambio y crea los lotes en tu inventario.",
-  },
-  {
-    question: "¿Cómo ayuda con la cobranza?",
-    answer:
-      "Ves quién te debe, cuánto y desde hace cuánto; registras abonos parciales con el saldo al momento y mandas estados de cuenta por correo a varios clientes a la vez.",
+      "Sí. Suba el PDF de la factura de su proveedor, aunque esté en inglés. Caudal lee las partidas, las traduce, las convierte a pesos con su tipo de cambio y crea los lotes en su inventario. Usted revisa y guarda.",
   },
   {
     question: "¿Funciona en el celular?",
-    answer:
-      "Sí. Caudal funciona en el navegador de la computadora y del celular, y el registro de lotes con la cámara se hace desde el teléfono.",
+    answer: "Sí. Caudal funciona en el navegador de la computadora y del celular. No hay que instalar nada.",
   },
   {
     question: "¿Quién está detrás de Caudal?",
     answer:
-      "Caudal nació dentro de ArtroConfort, una distribuidora de insumos y equipo de artroscopía y ortopedia en San Luis Potosí, que opera con él todos los días desde febrero de 2026.",
+      "Caudal nació dentro de ArtroConfort, una distribuidora de equipo y accesorios para artroscopía en San Luis Potosí, que opera con él todos los días desde febrero de 2026.",
   },
   {
     question: "¿Cuánto cuesta?",
-    answer: `${pricingSummary} En la demo vemos cuál te conviene.`,
+    answer: `${pricingSummary} En la demo vemos cuál le conviene.`,
   },
 ] as const;

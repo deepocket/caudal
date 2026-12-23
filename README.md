@@ -1,6 +1,6 @@
 # Caudal
 
-Landing de **Caudal**, el sistema de las distribuidoras de material quirúrgico: cotiza, compra, entrega con lote, timbra y cobra en un solo cauce.
+Landing de **Caudal**, el sistema para administrar una distribuidora de material quirúrgico: cotizar, comprar, entregar con lote, facturar y cobrar en un solo lugar.
 
 Sitio de marketing en español. Next.js (App Router), TypeScript, Tailwind, shadcn/ui.
 
@@ -28,14 +28,22 @@ Las visitas se cuentan con Vercel Web Analytics (`<Analytics />` en `app/layout.
 
 ## Contenido
 
-1. **Hero** con la cinta de marca (`components/landing/flow-lines.tsx`) y la franja de etapas, donde un folio cambia de estado en vivo.
-2. **Pruébalo** (`components/crm-demo/`): una demo interactiva del CRM con datos de ejemplo. El visitante acepta, cobra, factura y entrega una cotización; las reglas viven en `components/crm-demo/model.ts`.
-3. **Producto**: bento de tarjetas con demos animadas de la app; cada una abre su detalle.
-4. **Cifras** de la operación de ArtroConfort, la distribuidora donde nació Caudal (`lib/proof.ts`).
-5. **Para quién**: tres perfiles con gráficos (`components/landing/audience/`).
-6. **Contacto**: formulario para agendar demo (ver abajo).
+De arriba abajo:
 
-Las demos (`components/mocks/`) recrean la app real con datos ficticios (`lib/demo-data.ts`): nunca clientes, médicos ni pacientes reales. Cada afirmación debe existir en el producto; lo planeado no se muestra.
+1. **Inicio con el demo** (`components/landing/hero.tsx` y `components/crm-demo/`): una frase, una descripción y el CRM para usarlo ahí mismo, con datos de ejemplo. El visitante acepta, entrega, factura y cobra la venta C-0771, y puede abrir cada pantalla del menú. Las reglas viven en `components/crm-demo/model.ts`.
+2. **Cómo funciona**: una venta en cinco pasos (`lib/flow-stages.ts`).
+3. **Cobranza**: quién debe y cada forma de cobrar (`lib/collections.ts`). La lista de saldos sale del mismo modelo que el demo.
+4. **Para quién** (`lib/audience.ts`).
+5. **ArtroConfort** (`lib/case-study.ts` y `lib/product-content.ts`): cómo la usa cada área. Cada renglón se abre y muestra lo que incluye.
+6. **Precios** (`lib/pricing.ts`), **preguntas** (`lib/faq.ts`) y **contacto** (ver abajo).
+
+Los datos del demo son ficticios: nunca clientes, médicos ni pacientes reales. Cada afirmación debe existir en el producto; lo planeado no se muestra. No se dice quién es el proveedor de una distribuidora ni cuánto le cuesta algo.
+
+## Diseño
+
+La página usa el sistema editorial de ArtroConfort: hoja blanca, una sola tinta verde (`#1F3A1D`, y `#4F6B4A` para lo secundario), Inter Display Light para frases y cifras, Inter para el resto, y líneas delgadas en lugar de tarjetas, sombras o fondos. La frase va al margen izquierdo y el texto empieza al 42 % del ancho. Se le habla de usted al visitante.
+
+Los colores y los estilos de texto están en `app/globals.css`; la estructura de las secciones, en `components/landing/section.tsx`. Dentro del demo, los estados usan los mismos puntos que el CRM (`.estado`). Si el CRM cambia de aspecto, el demo tiene que cambiar con él.
 
 ## Formulario de contacto
 
@@ -91,14 +99,15 @@ El contenido vive en datos, no en el JSX, para que la página, los datos estruct
 | Archivo | Qué contiene |
 | --- | --- |
 | `lib/site.ts` | Título, descripción y palabras clave para México; correo y **teléfono de ventas**. |
-| `lib/product-content.ts` | Qué hace cada módulo (bento, JSON-LD y Markdown). |
+| `lib/product-content.ts` | Qué hace cada módulo (sección ArtroConfort, JSON-LD y Markdown). |
 | `lib/faq.ts` | Preguntas frecuentes (sección, `FAQPage` y Markdown). |
-| `lib/flow-stages.ts`, `lib/audiences.ts`, `lib/proof.ts` | Etapas, perfiles y cifras. |
+| `lib/flow-stages.ts`, `lib/collections.ts`, `lib/audience.ts`, `lib/case-study.ts`, `lib/pricing.ts` | Pasos de una venta, formas de cobrar, a quién va dirigido, el caso de ArtroConfort y los precios. |
+| `lib/sections.ts` | Los enlaces del encabezado y del pie. |
 
-- **Metadatos:** `app/layout.tsx` (canónica, `es-MX`, Open Graph, X, robots). La imagen para compartir la genera `app/opengraph-image.tsx`, con Inter porque el renderizador mide mal la Geist.
+- **Metadatos:** `app/layout.tsx` (canónica, `es-MX`, Open Graph, X, robots). La imagen para compartir la genera `app/opengraph-image.tsx` con las fuentes de `assets/fonts/`.
 - **Datos estructurados:** `lib/structured-data.ts` arma un grafo schema.org (`Organization`, `WebSite`, `SoftwareApplication`, `WebPage`, `FAQPage`).
 - **Rastreo:** `app/robots.ts` invita a buscadores y agentes de IA (GPTBot, ClaudeBot, PerplexityBot…); `app/sitemap.ts` y `app/manifest.ts`.
 - **Para agentes:** `/llms.txt` (resumen según [llmstxt.org](https://llmstxt.org)) y `/index.md` (toda la página en Markdown). Pedir `/` con `Accept: text/markdown` devuelve el Markdown (`next.config.ts`).
 - **Demos:** llevan `data-nosnippet` para que Google no muestre los datos de ejemplo como si fueran clientes.
-- **Llamadas:** llena `site.phone` (formato E.164 y cómo se lee) y aparecen el teléfono en el encabezado, la tarjeta "¿Prefieres llamar?", el botón "Llamar" en la barra móvil y el `telephone` en los datos estructurados. Los enlaces llevan `data-cta="llamar"` para medirlos con tu etiqueta de analítica.
+- **Llamadas:** llena `site.phone` (formato E.164 y cómo se lee) y aparecen el teléfono en el encabezado, en contacto y en el pie, y el `telephone` en los datos estructurados. Los enlaces llevan `data-cta="llamar"` para medirlos con tu etiqueta de analítica.
 - **Search Console:** pon el token en `GOOGLE_SITE_VERIFICATION`, verifica el dominio y envía `https://www.trycaudal.com/sitemap.xml`. El dominio principal en Vercel es `www` (el apex redirige ahí); si algún día cambias eso, cambia también `site.url`.

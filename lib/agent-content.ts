@@ -1,9 +1,10 @@
-import { audiences } from "@/lib/audiences";
+import { audience, market } from "@/lib/audience";
+import { caseStudy } from "@/lib/case-study";
+import { collections } from "@/lib/collections";
 import { faq } from "@/lib/faq";
 import { flowStages } from "@/lib/flow-stages";
 import { pricingSummary } from "@/lib/pricing";
 import { productModules } from "@/lib/product-content";
-import { proofStats } from "@/lib/proof";
 import { hasPhone, site } from "@/lib/site";
 
 // Plain-text versions of the landing for AI agents and answer engines:
@@ -20,25 +21,34 @@ const contactLines = () =>
     `- Sitio: ${site.url}`,
   ].filter(Boolean);
 
+const terms = (rows: readonly { term: string; detail: string }[]) =>
+  rows.map((row) => `- **${row.term}.** ${row.detail}`);
+
 export function llmsTxt() {
   return [
     `# ${site.name}`,
     "",
     `> ${site.seo.description}`,
     "",
-    `${site.name} es un CRM y ERP para distribuidoras de material quirúrgico e insumos médicos en México. Nació dentro de ArtroConfort, una distribuidora de artroscopía y ortopedia en San Luis Potosí, que opera con él todos los días. Está en español, factura CFDI 4.0 ante el SAT y funciona en el navegador de la computadora y del celular.`,
+    `${site.name} es un CRM y ERP para distribuidoras de material quirúrgico y equipo médico en México. Nació dentro de ArtroConfort, una distribuidora de artroscopía en San Luis Potosí, que opera con él todos los días. Está en español, factura CFDI 4.0 ante el SAT y funciona en el navegador de la computadora y del celular.`,
     "",
     "## Qué hace",
     "",
-    ...productModules.map((module) => `- [${module.cardTitle}](${link("#producto")}): ${module.description}`),
+    ...productModules.map((module) => `- [${module.name}](${link("#artroconfort")}): ${module.description}`),
+    "",
+    "## Cómo se cobra con Caudal",
+    "",
+    ...terms(collections),
     "",
     "## Para quién",
     "",
-    ...audiences.map((audience) => `- ${audience.lead} ${audience.body}`),
+    market,
     "",
-    "## Datos de la operación de ArtroConfort",
+    ...terms(audience),
     "",
-    ...proofStats.map((stat) => `- ${stat.value}: ${stat.label}.`),
+    `## Cómo lo usa ${caseStudy.company}`,
+    "",
+    `${caseStudy.intro} ${caseStudy.figure.value} ${caseStudy.figure.label}`,
     "",
     "## Precios",
     "",
@@ -55,57 +65,56 @@ export function llmsTxt() {
     "## Optional",
     "",
     `- [Página completa en Markdown](${site.url}/index.md): todo el contenido del sitio en un solo documento.`,
-    `- [Demo interactiva](${link("#pruebalo")}): pantalla de cotizaciones con datos de ejemplo; se puede aceptar, cobrar, facturar y entregar una cotización.`,
+    `- [Demo interactivo](${link("#demo")}): el CRM con datos de ejemplo; se puede aceptar, entregar, facturar y cobrar una venta.`,
     "",
   ].join("\n");
 }
 
 export function pageMarkdown() {
   return [
-    `# ${site.name}: ${site.claim}`,
+    `# ${site.name}: ${site.headline}`,
     "",
-    `${site.description}`,
+    site.description,
     "",
-    "Nació dentro de una distribuidora real: ArtroConfort, San Luis Potosí.",
+    `[Agendar demo](${link("#contacto")})${hasPhone ? `. Teléfono: ${site.phone.display}` : ""}`,
     "",
-    `[Agendar demo](${link("#contacto")})${hasPhone ? ` · Llamar al ${site.phone.display}` : ""}`,
+    "## Demo interactivo",
     "",
-    "## Cómo fluye una venta",
+    `En ${link("#demo")} se puede usar una versión simplificada del CRM, con datos de ejemplo: ocho pantallas y una venta, la C-0771, que se acepta, se entrega, se factura y se cobra. En Caudal el CFDI se timbra ante el SAT y cada movimiento queda en la bitácora.`,
+    "",
+    "## Cómo funciona",
     "",
     ...flowStages.map(
-      (stage, index) => `${index + 1}. **${stage.verb}.** ${stage.detail} La cotización queda como *${stage.status}*.`,
+      (stage, index) => `${index + 1}. **${stage.name}.** ${stage.detail} La cotización queda como *${stage.status}*.`,
     ),
     "",
     "Cuando está cobrada, facturada y entregada, la venta queda *Completada*.",
     "",
-    "## Pruébalo",
+    "## Cobranza",
     "",
-    `En ${link("#pruebalo")} hay una demo interactiva de la pantalla de cotizaciones, con datos de ejemplo: se acepta la cotización C-0771 y luego se cobra, se factura y se entrega en el orden que se quiera. Es una versión simplificada; en Caudal el CFDI se timbra ante el SAT y cada movimiento queda en la bitácora.`,
+    "Quién le debe, cuánto y desde cuándo. Caudal lleva cada forma en que le pagan:",
     "",
-    "## Producto: un solo cauce para toda la venta",
-    "",
-    "Cotizaciones, compras, inventario, entregas, facturas y cobranza comparten los mismos datos: lo que pasa en una etapa ya está en la siguiente.",
-    "",
-    ...productModules.flatMap((module) => [
-      `### ${module.cardTitle}`,
-      "",
-      `**${module.title}.** ${module.description}`,
-      "",
-      ...module.bullets.map((bullet) => `- ${bullet}`),
-      ...(module.proof ? ["", `Dato de ArtroConfort: **${module.proof.value}** ${module.proof.label}.`] : []),
-      "",
-    ]),
-    "## Probado en una distribuidora de verdad",
-    "",
-    "Cada módulo se usó primero con clientes, proveedores y el SAT de verdad. Datos de la operación de ArtroConfort:",
-    "",
-    ...proofStats.map((stat) => `- **${stat.value}** ${stat.label}.`),
+    ...terms(collections),
     "",
     "## Para quién",
     "",
-    "Hecho para quien no puede perder el control: distribuidoras y proveedores de salud con muchos procesos, muchos clientes y poco margen para el desorden.",
+    market,
     "",
-    ...audiences.map((audience) => `- **${audience.lead}** ${audience.body}`),
+    ...terms(audience),
+    "",
+    `## Cómo lo usa ${caseStudy.company} y qué incluye`,
+    "",
+    `${caseStudy.phrase} ${caseStudy.intro}`,
+    "",
+    ...productModules.flatMap((module) => [
+      `### ${module.name}`,
+      "",
+      module.description,
+      "",
+      ...module.bullets.map((bullet) => `- ${bullet}`),
+      "",
+    ]),
+    `**${caseStudy.figure.value}** ${caseStudy.figure.label}`,
     "",
     "## Precios",
     "",
@@ -116,7 +125,7 @@ export function pageMarkdown() {
     ...faq.flatMap((item) => [`### ${item.question}`, "", item.answer, ""]),
     "## Contacto",
     "",
-    "¿Listo para ordenar tu operación? Deja tus datos y te mostramos Caudal con una venta de principio a fin: de la cotización al cobro.",
+    "Agende una demo. Le mostramos una venta como las suyas, de la cotización al cobro.",
     "",
     ...contactLines(),
     "",

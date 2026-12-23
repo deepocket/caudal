@@ -1,156 +1,98 @@
-import { proofStats } from "@/lib/proof";
-
-// One source for what the product does, used by the bento on the page, the
-// structured data and the Markdown version agents read. Every claim maps to
-// shipped code in ac-logistics; planned features (fiscal module, AI day plan)
-// stay out until they ship.
-
-export type ModuleKey =
-  | "cotizaciones"
-  | "inventario"
-  | "compras"
-  | "entregas"
-  | "facturacion"
-  | "cobranza"
-  | "tablero"
-  | "equipo";
+// One source for what the product does, used by the page, the structured data
+// and the Markdown version agents read. Every claim maps to shipped code in
+// caudal-app; planned features stay out until they ship.
 
 export type ProductModule = {
-  key: ModuleKey;
-  /** Short title on the bento card. */
-  cardTitle: string;
-  /** Title inside the detail dialog. */
-  title: string;
+  key: string;
+  name: string;
+  /** What a distributor like ArtroConfort runs with it. */
   description: string;
   bullets: readonly string[];
-  proof?: { value: string; label: string };
 };
-
-const [, catalogProof, suppliersProof, fdaProof] = proofStats;
 
 export const productModules: readonly ProductModule[] = [
   {
-    key: "cotizaciones",
-    cardTitle: "Cotiza y sigue cada venta hasta cobrarla",
-    title: "Cada venta, de la cotización al cobro, en un solo tablero",
-    description:
-      "Cotiza con tu catálogo, manda el PDF al cliente y sigue cada folio: enviada, aceptada, cobrada, facturada y entregada. Cuando el cliente acepta, el inventario se aparta solo.",
-    bullets: [
-      "Plantillas de sistemas completos para cotizar con un clic",
-      "PDF con fotos, condición nuevo o reacondicionado y lote de cada pieza",
-      "Al aceptar, el stock se aparta: primero lo que caduca antes",
-      "Cobro, factura y entrega se registran por separado, en el orden en que pasen",
-      "Marcadores de urgente, en espera o revisar, con su nota",
-      "Bitácora con cada cambio de la cotización",
-    ],
-  },
-  {
     key: "inventario",
-    cardTitle: "Escanea la caja: lote, caducidad y serie",
-    title: "Inventario con lote y caducidad, sin teclear",
-    description:
-      "La cámara del teléfono lee el código GS1 de la caja y llena el lote, la caducidad y el número de serie. Si el código no se deja leer, basta una foto de la etiqueta.",
+    name: "Productos e inventario",
+    description: "El catálogo con existencias, lote, caducidad y precio de venta de cada referencia.",
     bullets: [
-      "Códigos GS1 / UDI leídos con la cámara del teléfono",
-      "Productos verificados contra el registro de dispositivos de la FDA",
-      "Alertas de producto vencido y por vencer en 30 días",
-      "Cobertura en días y lista de lo que hay que reponer",
-      "Cada lote muestra a qué cliente y en qué cotización salió",
-      "Número de serie para el equipo reutilizable",
+      "La cámara del teléfono lee el código GS1 de la caja",
+      "Aviso de lo caducado y de lo que caduca en 90 días",
+      "Cuántos días alcanza lo que hay de cada producto",
+      "A qué cliente y en qué cotización salió cada lote",
     ],
-    proof: { value: fdaProof.value, label: fdaProof.label },
   },
   {
-    key: "compras",
-    cardTitle: "Administra tus compras al extranjero",
-    title: "La factura del proveedor se captura sola",
-    description:
-      "Subes el PDF de tu proveedor extranjero, en inglés y en dólares. La IA lo lee, traduce cada partida al español, convierte con tu tipo de cambio y crea los lotes en tu inventario. Tú revisas y guardas.",
+    key: "cotizaciones",
+    name: "Cotizaciones y ventas",
+    description: "Cada venta con su folio, desde que se envía hasta que se completa.",
     bullets: [
-      "Dos pasos: subir el PDF, revisar y guardar",
-      "Descripción original y nombre traducido, lado a lado",
-      "Lote, caducidad, cantidad y precio de cada partida",
-      "Dólares convertidos con el tipo de cambio que tú defines",
-      "Pedidos en camino con su guía internacional y nacional",
+      "Plantillas para cotizar un sistema completo de una vez",
+      "PDF con la condición y el lote de cada pieza",
+      "Cobro, factura y entrega se registran por separado, en el orden en que pasen",
+      "Bitácora con cada cambio",
     ],
-    proof: { value: suppliersProof.value, label: suppliersProof.label },
   },
   {
     key: "entregas",
-    cardTitle: "Entrega pieza por pieza, con su lote",
-    title: "Entregas con trazabilidad, aunque salgan en partes",
-    description:
-      "Cada venta aceptada entra a la cola de entregas. Registras lo que sale, con su lote, su guía y quién lo recibió. Si falta algo, queda a la vista hasta que se entregue.",
+    name: "Entregas",
+    description: "Qué falta entregar, con qué lote salió cada pieza y quién la recibió.",
     bullets: [
-      "Entregas parciales: cuánto salió y cuánto falta, a la vista",
-      "Lote obligatorio en cada pieza que sale",
-      "Envío con guía o entrega local",
-      "Rastreo de FedEx, DHL, Estafeta y más dentro de la app",
-      "Estados claros: pendiente, en ruta, parcial y entregada",
+      "Entregas en partes: cuánto salió y cuánto falta",
+      "Número de guía y rastreo de la paquetería dentro del sistema",
+      "Lo que toca empacar, lo que toca entregar y lo que va en camino",
     ],
   },
   {
     key: "facturacion",
-    cardTitle: "Timbra el CFDI desde la cotización",
-    title: "La factura sale de la venta, no de otro sistema",
-    description:
-      "Caudal revisa que no falte nada, te muestra exactamente lo que se va al SAT y timbra el CFDI 4.0. El PDF se arma desde el XML, con el formato que tus clientes ya conocen.",
+    name: "Facturación",
+    description: "El CFDI 4.0 sale de la venta, sin volver a capturar los datos del cliente.",
     bullets: [
-      "Revisión antes de timbrar: lo que bloquea y lo que conviene revisar",
-      "Uso de CFDI filtrado según el régimen del cliente",
+      "Revisión antes de timbrar",
       "Complementos de pago para PPD, con su fecha límite",
-      "Cancelación con motivo del SAT, acuse y refactura",
+      "Notas de crédito, cancelación con el motivo del SAT y refacturación",
       "Datos fiscales leídos de la Constancia de Situación Fiscal",
-      "Protección contra timbrar dos veces la misma venta",
     ],
-    proof: { value: catalogProof.value, label: catalogProof.label },
   },
   {
     key: "cobranza",
-    cardTitle: "Cobra sin ir cliente por cliente",
-    title: "Todos los estados de cuenta, en un clic",
-    description:
-      "Caudal junta lo que te debe cada cliente, en pesos o en dólares, y le manda su estado de cuenta por correo. Registras abonos parciales y ves al momento el saldo que queda.",
+    name: "Cobranza",
+    description: "Quién debe, cuánto y desde cuándo. Los estados de cuenta salen por correo.",
     bullets: [
-      "Quién te debe, cuánto y desde hace cuánto",
-      "Estados de cuenta en PDF o por correo, a varios clientes a la vez",
-      "Abonos parciales con el saldo pendiente en vivo",
-      "Se persigue todo lo pendiente, no solo lo del mes que estás viendo",
-      "Venta completada cuando está cobrada, facturada y entregada",
+      "Abonos con el saldo al momento",
+      "Vencido a más de 30, 60 y 90 días",
+      "Estados de cuenta a varios clientes a la vez",
+      "Saldos en pesos y en dólares, por separado",
     ],
   },
   {
-    key: "tablero",
-    cardTitle: "Lo pendiente, siempre a la vista",
-    title: "Tu negocio en una pantalla",
-    description:
-      "Ventas, ingresos, compras y margen del periodo, junto a lo que falta facturar, cobrar, entregar o refacturar. Cada persona arma su tablero con lo que necesita ver.",
+    key: "compras",
+    name: "Compras",
+    description: "Lo que se pidió, su número de guía y cuándo llega.",
     bullets: [
-      "Pendientes: facturar, cobrar, entregar y refacturar",
-      "Ventas contra ingresos contra compras",
-      "Tasa de cierre que también cuenta lo que se perdió",
-      "Top clientes, inventario y envíos en camino",
-      "Modo privado para ocultar los montos en pantalla",
+      "Suba el PDF de la factura y Caudal lee cada partida, aunque esté en inglés",
+      "Dólares a pesos con el tipo de cambio que usted define",
+      "Lote, caducidad y cantidad de cada partida, directo al inventario",
+    ],
+  },
+  {
+    key: "dashboard",
+    name: "Dashboard y reportes",
+    description: "Ventas, ingresos, compras y margen en una pantalla.",
+    bullets: [
+      "Pendientes por facturar, cobrar y entregar",
+      "Cada persona arma sus propios tableros",
+      "Un botón para ocultar los montos en pantalla",
     ],
   },
   {
     key: "equipo",
-    cardTitle: "Tu equipo, en el mismo cauce",
-    title: "Tareas y chat del equipo, sin salir de Caudal",
-    description:
-      "Asigna tareas con responsable y fecha, pega capturas y sigue el avance. Las coordinaciones salen de WhatsApp y se quedan en el mismo sistema donde está la venta.",
+    name: "Tareas y notas",
+    description: "Quién hace qué y para cuándo, junto a la venta.",
     bullets: [
-      "Tareas con responsable, fecha límite y capturas",
-      "Tiempo en progreso medido solo",
-      "Chat con grupos y menciones",
-      "Correo al asignar una tarea",
-      "Rendimiento del equipo en Reportes",
+      "Tareas con responsable, fecha y archivos",
+      "Correo a la persona cuando se le asigna una tarea",
+      "Rendimiento de cada persona en Reportes",
     ],
   },
 ];
-
-export function productModule(key: ModuleKey): ProductModule {
-  const found = productModules.find((module) => module.key === key);
-  if (!found) throw new Error(`Unknown product module: ${key}`);
-  return found;
-}

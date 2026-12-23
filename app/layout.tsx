@@ -1,23 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
+import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-// The product UI is set in Inter; the demos use it so they read as the real app.
+// Texto y pantallas del demo: Inter, como en el CRM.
 const inter = Inter({
   variable: "--font-inter",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
+});
+
+// Frases, títulos y cifras grandes: Inter Display Light, la de los documentos
+// (licencia en assets/fonts).
+const display = localFont({
+  src: "./fuentes/InterDisplay-Light.woff2",
+  weight: "300",
+  variable: "--font-inter-display",
+  display: "swap",
 });
 
 const siteUrl =
@@ -76,7 +76,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f4f2eb",
+  themeColor: "#ffffff",
   colorScheme: "light",
 };
 
@@ -84,7 +84,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={site.locale}
-      className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} h-full`}
+      className={`${inter.variable} ${display.variable} h-full`}
     >
       <body className="flex min-h-full flex-col">
         {children}

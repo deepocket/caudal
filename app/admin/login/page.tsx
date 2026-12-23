@@ -10,7 +10,7 @@ export default async function AdminLoginPage() {
       <div className="w-full max-w-sm">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/caudal-wordmark.svg" alt="caudal" width={107} height={40} className="h-8 w-auto" />
-        <h1 className="mt-8 text-[1.6rem] leading-tight font-medium tracking-[-0.03em] text-ink">
+        <h1 className="mt-8 titulo">
           Solicitudes
         </h1>
         <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
@@ -19,7 +19,7 @@ export default async function AdminLoginPage() {
         {isAdminConfigured() ? (
           <LoginForm />
         ) : (
-          <p className="mt-8 rounded-lg bg-secondary px-4 py-3 text-[14px] leading-relaxed text-ink">
+          <p className="mt-8 rounded-lg bg-secondary px-4 py-3 text-[14px] leading-relaxed">
             Para entrar, define <code className="font-mono text-[13px]">ADMIN_PASSWORD</code> y{" "}
             <code className="font-mono text-[13px]">ADMIN_SESSION_SECRET</code> en las variables de
             entorno (ver el README).

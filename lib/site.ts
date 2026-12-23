@@ -2,13 +2,15 @@ export const site = {
   name: "Caudal",
   wordmark: "caudal",
   claim: "De la cotización al cobro, sin fugas.",
+  /** The page's main phrase: what Caudal is, in one line. */
+  headline: "El sistema para administrar una distribuidora de material quirúrgico.",
   description:
-    "El sistema de las distribuidoras de material quirúrgico: cotiza, compra, entrega con lote, timbra y cobra en un solo cauce.",
+    "Cotice, compre, entregue con lote, facture y cobre en un solo lugar. Hecho en México, dentro de una distribuidora de artroscopía.",
   // What people in Mexico search for, kept within Google's title and snippet lengths.
   seo: {
-    title: "Caudal · CRM para distribuidoras de material quirúrgico en México",
+    title: "Caudal, CRM para distribuidoras de material quirúrgico en México",
     description:
-      "Cotiza, compra a proveedores extranjeros, entrega con lote y caducidad, timbra CFDI 4.0 y cobra en un solo sistema. Hecho en una distribuidora mexicana.",
+      "Cotice, compre, entregue con lote y caducidad, timbre CFDI 4.0 y cobre en un solo sistema. Hecho dentro de una distribuidora mexicana. Pruebe el demo.",
     keywords: [
       "CRM para distribuidoras médicas",
       "software para distribuidoras de material quirúrgico",

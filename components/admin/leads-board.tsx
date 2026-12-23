@@ -20,13 +20,14 @@ import { cn } from "@/lib/utils";
 type Filter = LeadStatus | "todas";
 type StatusChange = { id: string; estado: LeadStatus };
 
-// From first contact to closed: gold while it waits on you, greens as it moves.
-const statuses: Record<LeadStatus, { label: string; chip: string; dot: string }> = {
-  nuevo: { label: "Nuevo", chip: "bg-gold/20 text-[#6b4f10]", dot: "bg-gold" },
-  contactado: { label: "Contactado", chip: "bg-mint/70 text-moss", dot: "bg-sage" },
-  demo: { label: "Demo agendada", chip: "bg-sage/25 text-brand", dot: "bg-moss" },
-  cliente: { label: "Cliente", chip: "bg-brand text-primary-foreground", dot: "bg-brand" },
-  perdido: { label: "Perdido", chip: "bg-black/[0.05] text-muted-foreground", dot: "bg-black/25" },
+// From first contact to closed, with the CRM's own dots: hollow while it waits on
+// you, solid as it moves, a check when it closes.
+const statuses: Record<LeadStatus, { label: string; tone: string }> = {
+  nuevo: { label: "Nuevo", tone: "estado-atencion" },
+  contactado: { label: "Contactado", tone: "estado-curso" },
+  demo: { label: "Demo agendada", tone: "estado-firme" },
+  cliente: { label: "Cliente", tone: "estado-completo" },
+  perdido: { label: "Perdido", tone: "estado-inicial" },
 };
 
 // Mexico City time, whether the server or the browser renders it.
@@ -58,13 +59,7 @@ function whatsappHref(phone: string) {
 
 function StatusChip({ status, className }: { status: LeadStatus; className?: string }) {
   return (
-    <span
-      className={cn(
-        "inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-[12px] font-medium",
-        statuses[status].chip,
-        className,
-      )}
-    >
+    <span className={cn("estado shrink-0 text-[13px]", statuses[status].tone, className)}>
       {statuses[status].label}
     </span>
   );
@@ -76,7 +71,7 @@ function Notice({ tone, children }: { tone: "info" | "error"; children: React.Re
       role={tone === "error" ? "alert" : undefined}
       className={cn(
         "mb-6 rounded-xl px-4 py-3 text-[14px] leading-relaxed",
-        tone === "error" ? "bg-red-50 text-red-800" : "bg-gold/15 text-[#5c4410]",
+        tone === "error" ? "border border-destructive/40 text-destructive" : "border",
       )}
     >
       {children}
@@ -100,9 +95,9 @@ function ContactLink({
       href={href}
       target={external ? "_blank" : undefined}
       rel={external ? "noreferrer" : undefined}
-      className="inline-flex h-10 items-center gap-2 rounded-lg border border-black/10 bg-background px-3.5 text-[14px] font-medium text-ink transition-colors hover:border-moss/40"
+      className="inline-flex h-10 items-center gap-2 rounded-lg border border-input bg-background px-3.5 text-[14px] font-medium transition-colors hover:bg-muted"
     >
-      <Icon className="size-4 text-moss" aria-hidden />
+      <Icon className="size-4" aria-hidden />
       {children}
     </a>
   );
@@ -144,11 +139,11 @@ function LeadDetail({
   }
 
   return (
-    <article className="rounded-2xl border border-black/[0.08] bg-card p-5 md:p-7">
+    <article className="rounded-lg border p-5 md:p-7">
       <button
         type="button"
         onClick={onBack}
-        className="-ml-1 mb-4 inline-flex items-center gap-1 text-[14px] font-medium text-moss lg:hidden"
+        className="-ml-1 mb-4 inline-flex items-center gap-1 text-[14px] font-medium lg:hidden"
       >
         <ChevronLeft className="size-4" aria-hidden />
         Solicitudes
@@ -156,10 +151,10 @@ function LeadDetail({
 
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-[1.5rem] leading-tight font-medium tracking-[-0.03em] break-words text-ink">
+          <h2 className="font-display text-[1.75rem] leading-tight font-light tracking-[-0.02em] break-words">
             {lead.empresa}
           </h2>
-          <p className="mt-1 text-[15px] text-ink">{lead.contacto}</p>
+          <p className="mt-1 text-[15px]">{lead.contacto}</p>
         </div>
         <StatusChip status={lead.estado} className="mt-1.5" />
       </div>
@@ -182,25 +177,25 @@ function LeadDetail({
         </ContactLink>
       </div>
 
-      <dl className="mt-6 divide-y divide-rail border-y border-rail text-[14px]">
+      <dl className="mt-6 divide-y border-y text-[14px]">
         <div className="grid gap-1 py-3 sm:grid-cols-[110px_1fr] sm:gap-4">
           <dt className="text-muted-foreground">Teléfono</dt>
-          <dd className="text-ink tabular-nums">{lead.telefono}</dd>
+          <dd className=" tabular-nums">{lead.telefono}</dd>
         </div>
         <div className="grid gap-1 py-3 sm:grid-cols-[110px_1fr] sm:gap-4">
           <dt className="text-muted-foreground">Correo</dt>
-          <dd className="break-all text-ink">{lead.correo}</dd>
+          <dd className="break-all">{lead.correo}</dd>
         </div>
         {lead.extra ? (
           <div className="grid gap-1 py-3 sm:grid-cols-[110px_1fr] sm:gap-4">
             <dt className="text-muted-foreground">Mensaje</dt>
-            <dd className="leading-relaxed whitespace-pre-line text-ink">{lead.extra}</dd>
+            <dd className="leading-relaxed whitespace-pre-line">{lead.extra}</dd>
           </div>
         ) : null}
       </dl>
 
       <fieldset className="mt-6">
-        <legend className="text-[14px] font-medium text-ink">Estado</legend>
+        <legend className="text-[14px] font-medium">Estado</legend>
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           {leadStatuses.map((estado) => {
             const active = lead.estado === estado;
@@ -211,30 +206,26 @@ function LeadDetail({
                 aria-pressed={active}
                 onClick={() => changeStatus(estado)}
                 className={cn(
-                  "inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-[13.5px] transition-colors",
+                  "inline-flex h-9 items-center gap-2 rounded-md border px-3.5 text-[13.5px] transition-colors",
                   active
-                    ? "border-brand bg-brand text-primary-foreground"
-                    : "border-black/10 bg-background text-ink hover:border-black/25",
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-input hover:bg-muted",
                 )}
               >
-                <span
-                  className={cn("size-2 rounded-full", active ? "bg-primary-foreground" : statuses[estado].dot)}
-                  aria-hidden
-                />
                 {statuses[estado].label}
               </button>
             );
           })}
         </div>
         {statusError ? (
-          <p role="alert" className="mt-2 text-[13px] text-red-700">
+          <p role="alert" className="mt-2 text-[13px] text-destructive">
             {statusError}
           </p>
         ) : null}
       </fieldset>
 
       <form onSubmit={saveNotes} className="mt-6">
-        <label htmlFor="lead-notas" className="text-[14px] font-medium text-ink">
+        <label htmlFor="lead-notas" className="text-[14px] font-medium">
           Notas
         </label>
         <textarea
@@ -247,25 +238,25 @@ function LeadDetail({
           rows={5}
           maxLength={notesMaxLength}
           placeholder="Qué platicaron, qué sigue, cuándo volver a llamar…"
-          className="mt-2 w-full resize-y rounded-lg border border-black/10 bg-background px-3.5 py-3 text-[15px] leading-relaxed text-ink transition-colors outline-none placeholder:text-ink-soft/70 focus:border-moss focus:ring-3 focus:ring-moss/15"
+          className="mt-2 w-full resize-y rounded-lg border border-input bg-background px-3.5 py-3 text-[15px] leading-relaxed transition-colors outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
         />
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <button
             type="submit"
             disabled={!dirty || notesPending}
-            className="inline-flex h-10 items-center gap-2 rounded-md bg-brand px-4 text-[14px] font-medium text-primary-foreground transition-colors hover:bg-brand/90 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-50"
+            className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-[14px] font-medium text-primary-foreground transition-colors hover:bg-primary/90 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
           >
             {notesPending ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : null}
             {notesPending ? "Guardando…" : "Guardar notas"}
           </button>
           <p aria-live="polite" className="text-[13px]">
             {notesResult?.ok && !dirty ? (
-              <span className="inline-flex items-center gap-1 text-moss">
+              <span className="inline-flex items-center gap-1">
                 <Check className="size-3.5" aria-hidden />
                 Guardado
               </span>
             ) : notesResult && !notesResult.ok ? (
-              <span className="text-red-700">{notesResult.error}</span>
+              <span className="text-destructive">{notesResult.error}</span>
             ) : null}
           </p>
         </div>
@@ -326,11 +317,9 @@ export function LeadsBoard({
       <>
         {notices}
         {storage && !loadFailed ? (
-          <div className="rounded-2xl border border-black/[0.08] bg-card px-6 py-16 text-center">
-            <span className="mx-auto grid size-11 place-items-center rounded-full bg-mint text-brand">
-              <Inbox className="size-5" aria-hidden />
-            </span>
-            <p className="mt-5 text-[17px] font-medium text-ink">Aún no hay solicitudes</p>
+          <div className="rounded-lg border px-6 py-16 text-center">
+            <Inbox className="mx-auto size-6" strokeWidth={1.4} aria-hidden />
+            <p className="mt-5 text-[17px] font-medium">Aún no hay solicitudes</p>
             <p className="mt-1.5 text-[15px] text-muted-foreground">
               Cuando alguien llene el formulario de la página, aparece aquí.
             </p>
@@ -345,7 +334,7 @@ export function LeadsBoard({
       {notices}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:items-start">
         <section aria-label="Lista de solicitudes" className={selected ? "hidden lg:block" : undefined}>
-          <label className="flex h-11 items-center gap-2.5 rounded-lg border border-black/10 bg-card px-3.5 text-muted-foreground focus-within:border-moss focus-within:ring-3 focus-within:ring-moss/15">
+          <label className="flex h-11 items-center gap-2.5 rounded-lg border border-input px-3.5 text-muted-foreground focus-within:ring-2 focus-within:ring-ring">
             <Search className="size-4 shrink-0" aria-hidden />
             <span className="sr-only">Buscar</span>
             <input
@@ -353,7 +342,7 @@ export function LeadsBoard({
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Empresa, nombre, correo o teléfono"
-              className="w-full bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-soft/70"
+              className="w-full bg-transparent text-[15px] outline-none placeholder:text-muted-foreground"
             />
           </label>
 
@@ -367,10 +356,10 @@ export function LeadsBoard({
                   aria-pressed={active}
                   onClick={() => setFilter(value)}
                   className={cn(
-                    "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] transition-colors",
+                    "inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-[13px] transition-colors",
                     active
-                      ? "border-brand bg-brand text-primary-foreground"
-                      : "border-black/10 bg-card text-ink hover:border-black/25",
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-input hover:bg-muted",
                   )}
                 >
                   {value === "todas" ? "Todas" : statuses[value].label}
@@ -383,7 +372,7 @@ export function LeadsBoard({
           </div>
 
           {visible.length > 0 ? (
-            <ul className="mt-4 divide-y divide-rail overflow-hidden rounded-2xl border border-black/[0.08] bg-card">
+            <ul className="mt-4 divide-y overflow-hidden rounded-lg border">
               {visible.map((lead) => {
                 const current = lead.id === selectedId;
                 return (
@@ -394,11 +383,11 @@ export function LeadsBoard({
                       onClick={() => select(lead.id)}
                       className={cn(
                         "block w-full px-4 py-3.5 text-left transition-colors",
-                        current ? "bg-mint/40" : "hover:bg-black/[0.025]",
+                        current ? "bg-muted shadow-[inset_2px_0_0_var(--foreground)]" : "hover:bg-muted",
                       )}
                     >
                       <span className="flex items-baseline justify-between gap-3">
-                        <span className="truncate text-[15px] font-medium text-ink">{lead.empresa}</span>
+                        <span className="truncate text-[15px] font-medium">{lead.empresa}</span>
                         <time
                           dateTime={lead.created_at}
                           suppressHydrationWarning
@@ -417,7 +406,7 @@ export function LeadsBoard({
               })}
             </ul>
           ) : (
-            <p className="mt-4 rounded-2xl border border-black/[0.08] bg-card px-4 py-10 text-center text-[14px] text-muted-foreground">
+            <p className="mt-4 rounded-lg border px-4 py-10 text-center text-[14px] text-muted-foreground">
               Ninguna solicitud coincide.
             </p>
           )}
@@ -433,7 +422,7 @@ export function LeadsBoard({
           {selected ? (
             <LeadDetail key={selected.id} lead={selected} onBack={() => setSelectedId(null)} onStatus={showStatus} />
           ) : (
-            <div className="grid place-items-center rounded-2xl border border-dashed border-black/10 px-6 py-24 text-center text-[15px] text-muted-foreground">
+            <div className="grid place-items-center rounded-lg border border-dashed px-6 py-24 text-center text-[15px] text-muted-foreground">
               Elige una solicitud para ver sus datos.
             </div>
           )}

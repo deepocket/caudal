@@ -14,7 +14,7 @@ const FALLBACK_FROM = "Caudal <onboarding@resend.dev>";
 const failure = (values: LeadValues, message?: string): LeadFormState => ({
   status: "error",
   // The form appends a mailto link to site.email after every message.
-  message: message ?? "No pudimos enviar tu solicitud. Inténtalo de nuevo o escríbenos directamente:",
+  message: message ?? "No pudimos enviar su solicitud. Inténtelo de nuevo o escríbanos directamente:",
   values,
 });
 
@@ -55,7 +55,7 @@ export async function submitLead(
   if (isRateLimited(await clientIp())) {
     return failure(
       lead,
-      "Recibimos varias solicitudes seguidas. Espera unos minutos o escríbenos directamente:",
+      "Recibimos varias solicitudes seguidas. Espere unos minutos o escríbanos directamente:",
     );
   }
 

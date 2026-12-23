@@ -1,675 +1,328 @@
 "use client";
 
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import {
-  Boxes,
   Check,
-  ChevronLeft,
-  CircleDollarSign,
-  FileCheck2,
+  Ellipsis,
+  Eye,
+  EyeOff,
   FileText,
+  HandCoins,
   LayoutDashboard,
-  Lightbulb,
-  MessageCircle,
-  PackageCheck,
   Receipt,
   RotateCcw,
-  Search,
-  Send,
   ShoppingCart,
-  Sparkles,
   Truck,
-  Users,
+  UsersRound,
+  Warehouse,
 } from "lucide-react";
-import { money } from "@/components/mocks/app-ui";
 import { cn } from "@/lib/utils";
-import { CobroDialog, EntregaDialog, FacturaDialog, GhostButton, PrimaryButton } from "./dialogs";
+import { DashboardScreen } from "./dashboard-screen";
+import { DeliveryDialog, InvoiceDialog, NewQuoteDialog, PaymentDialog, StatementsDialog } from "./dialogs";
+import { GUIDED, guide, initialState, isDelivered, isInvoiced, isPaid, isSale, reducer, type Pending } from "./model";
+import { QuotesScreen } from "./quotes-screen";
 import {
-  balance,
-  cobro,
-  complementDeadline,
-  completada,
-  counts,
-  deliveredPieces,
-  entrega,
-  facturada,
-  initialState,
-  iva,
-  nextStep,
-  pieces,
-  reducer,
-  subtotal,
-  total,
-  type Action,
-  type Progress,
-  type Quote,
-} from "./model";
+  ClientsScreen,
+  CollectionsScreen,
+  DeliveriesScreen,
+  InventoryScreen,
+  InvoicesScreen,
+  PurchasesScreen,
+} from "./screens";
+import { DemoContext, type DialogState, type Filter, type Screen } from "./ui";
 
-type OpenDialog = { kind: "cobro" | "factura" | "entrega"; folio: string } | null;
-type Toast = { id: number; title: string; detail: string; tone: "green" | "gold" };
+// Mismo orden, íconos y familias que el menú del CRM.
+const nav: { screen: Screen; label: string; icon: typeof FileText; gap?: boolean }[] = [
+  { screen: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { screen: "clientes", label: "Clientes", icon: UsersRound, gap: true },
+  { screen: "cotizaciones", label: "Cotizaciones", icon: FileText, gap: true },
+  { screen: "facturacion", label: "Facturación", icon: Receipt },
+  { screen: "cobranza", label: "Cobranza", icon: HandCoins },
+  { screen: "compras", label: "Compras", icon: ShoppingCart, gap: true },
+  { screen: "inventario", label: "Inventario", icon: Warehouse },
+  { screen: "entregas", label: "Entregas", icon: Truck },
+];
+const phoneTabs: Screen[] = ["cotizaciones", "cobranza", "inventario"];
 
-const FIRST = "C-0771";
-
-// ——— Small pieces ———
-
-function StatusChip({ quote }: { quote: Quote }) {
-  if (completada(quote)) {
-    return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-app-gold-100 px-2 py-0.5 text-[10.5px] font-semibold text-app-gold-700">
-        <Sparkles className="size-3" aria-hidden /> Completada
-      </span>
-    );
-  }
-  const styles = {
-    borrador: "bg-white text-app-muted ring-1 ring-black/10",
-    enviada: "bg-slate-100 text-slate-600",
-    aceptada: "bg-app-gold-50 text-app-gold-700",
-  } as const;
-  const labels = { borrador: "Borrador", enviada: "Enviada", aceptada: "Aceptada" } as const;
-  return (
-    <span className={cn("inline-flex rounded-full px-2 py-0.5 text-[10.5px] font-medium", styles[quote.status])}>
-      {labels[quote.status]}
-    </span>
-  );
-}
-
-const progressTone: Record<Progress, string> = {
-  pendiente: "text-app-faint",
-  parcial: "text-app-accent",
-  hecho: "text-app-primary",
+const screens: Record<Screen, () => React.ReactNode> = {
+  dashboard: DashboardScreen,
+  clientes: ClientsScreen,
+  cotizaciones: QuotesScreen,
+  facturacion: InvoicesScreen,
+  cobranza: CollectionsScreen,
+  compras: PurchasesScreen,
+  inventario: InventoryScreen,
+  entregas: DeliveriesScreen,
 };
 
-function Trackers({ quote }: { quote: Quote }) {
-  if (quote.status !== "aceptada") return null;
-  const items = [
-    { icon: CircleDollarSign, state: cobro(quote), label: "Cobro" },
-    { icon: FileCheck2, state: facturada(quote) ? ("hecho" as const) : ("pendiente" as const), label: "Factura" },
-    { icon: Truck, state: entrega(quote), label: "Entrega" },
-  ];
-  return (
-    <span className="flex items-center gap-1" aria-label={items.map((item) => `${item.label}: ${item.state}`).join(", ")}>
-      {items.map((item) => (
-        <item.icon key={item.label} className={cn("size-3.5", progressTone[item.state])} aria-hidden />
-      ))}
-    </span>
-  );
-}
-
-function Counter({ label, value, icon: Icon, tone }: { label: string; value: number; icon: typeof Send; tone: string }) {
-  return (
-    <div className="flex items-center justify-between rounded-xl bg-app-fill px-3 py-2">
-      <div>
-        <p className="text-[10.5px] text-app-muted">{label}</p>
-        <p key={value} className="text-[17px] font-semibold animate-in fade-in slide-in-from-bottom-1 duration-500">
-          {value}
-        </p>
-      </div>
-      <span className={cn("grid size-7 place-items-center rounded-full", tone)}>
-        <Icon className="size-3.5" aria-hidden />
-      </span>
-    </div>
-  );
-}
-
-function TrackerCard({
-  icon: Icon,
-  title,
-  state,
-  detail,
-  active,
-}: {
-  icon: typeof Send;
-  title: string;
-  state: string;
-  detail: string;
-  active: boolean;
-}) {
-  const done = state === "Cobrada" || state === "Timbrada" || state === "Entregada";
-  const partial = state === "Parcial";
-  return (
-    <div
-      className={cn(
-        "rounded-xl px-3 py-2.5 transition-colors duration-500",
-        !active ? "bg-app-fill/70" : done ? "bg-app-green-50" : partial ? "bg-[#eef6f2]" : "bg-app-fill",
-      )}
-    >
-      <p className="flex items-center gap-1.5 text-[11px] text-app-muted">
-        <Icon className={cn("size-3.5", done ? "text-app-primary" : partial ? "text-app-accent" : "text-app-faint")} aria-hidden />
-        {title}
-      </p>
-      <p
-        key={state}
-        className={cn(
-          "mt-1 flex items-center gap-1 text-[13px] font-semibold animate-in fade-in duration-500",
-          !active ? "text-app-faint" : done ? "text-app-primary" : "text-app-ink",
-        )}
-      >
-        {done ? <Check className="size-3.5" aria-hidden /> : null}
-        {state}
-      </p>
-      <p className="mt-0.5 truncate text-[11px] text-app-muted">{detail}</p>
-    </div>
-  );
-}
-
-const nav = [
-  { icon: LayoutDashboard, label: "Dashboard" },
-  { icon: Users, label: "Clientes" },
-  { icon: FileText, label: "Cotizaciones", badge: "abiertas" as const, active: true },
-  { icon: ShoppingCart, label: "Compras" },
-  { icon: Boxes, label: "Inventario" },
-  { icon: Truck, label: "Entregas", badge: "porEntregar" as const },
-  { icon: Receipt, label: "Facturación", badge: "porFacturar" as const },
-  { icon: MessageCircle, label: "Chat" },
-];
-
-// ——— The demo ———
+const noFilter: Filter = { pending: null, search: "" };
 
 export function CrmDemo() {
   const [state, dispatch] = useReducer(reducer, undefined, initialState);
-  const [selected, setSelected] = useState(FIRST);
-  const [dialog, setDialog] = useState<OpenDialog>(null);
-  const [toasts, setToasts] = useState<Toast[]>([]);
-  const [query, setQuery] = useState("");
-  const [mobileView, setMobileView] = useState<"list" | "detail">("list");
-  const [touched, setTouched] = useState(false);
+  const [screen, setScreen] = useState<Screen>("cotizaciones");
+  const [selected, setSelected] = useState<string | null>(GUIDED);
+  const [filter, setFilter] = useState<Filter>(noFilter);
+  const [dialog, setDialog] = useState<DialogState | null>(null);
+  const [silent, setSilent] = useState(false);
+  const [more, setMore] = useState(false);
+  const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
   const toastId = useRef(0);
-  const timers = useRef(new Set<number>());
 
-  useEffect(() => {
-    const pending = timers.current;
-    return () => pending.forEach((timer) => window.clearTimeout(timer));
+  const notify = useCallback((message: string) => {
+    toastId.current += 1;
+    setToast({ id: toastId.current, message });
   }, []);
 
-  const tally = counts(state.quotes);
-  const quote = state.quotes.find((q) => q.folio === selected) ?? state.quotes[0];
-  const visible = state.quotes.filter((q) =>
-    `${q.folio} ${q.client} ${q.company}`.toLowerCase().includes(query.trim().toLowerCase()),
-  );
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 3600);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
-  function toast(item: Omit<Toast, "id">) {
-    const id = ++toastId.current;
-    setToasts((current) => [...current.slice(-1), { ...item, id }]);
-    const timer = window.setTimeout(() => {
-      setToasts((current) => current.filter((t) => t.id !== id));
-      timers.current.delete(timer);
-    }, 3800);
-    timers.current.add(timer);
+  const show = (next: Screen) => {
+    setScreen(next);
+    setMore(false);
+  };
+  // Al cambiar de pantalla, el aviso anterior ya no viene al caso.
+  const go = (next: Screen) => {
+    setToast(null);
+    show(next);
+  };
+  const openQuote = (folio: string) => {
+    // Desde otra pantalla, la lista se muestra completa para que el folio se vea en ella.
+    if (screen !== "cotizaciones") setFilter(noFilter);
+    setSelected(folio);
+    show("cotizaciones");
+  };
+  const accept = (folio: string) => {
+    dispatch({ type: "aceptar", folio });
+    notify("Cotización aceptada. Inventario descontado");
+  };
+
+  const { steps, next, hint } = guide(state);
+  const guided = state.quotes.find((q) => q.folio === GUIDED)!;
+
+  function openDialog(next: DialogState) {
+    setToast(null);
+    setDialog(next);
   }
 
-  function act(action: Exclude<Action, { type: "reiniciar" }>, message: Omit<Toast, "id">) {
-    const before = state.quotes.find((q) => q.folio === action.folio);
-    const after = reducer(state, action).quotes.find((q) => q.folio === action.folio);
-    dispatch(action);
-    setDialog(null);
-    setTouched(true);
-    toast(message);
-    if (before && after && completada(after) && !completada(before)) {
-      toast({ title: `¡${after.folio} completada!`, detail: "Cobrada, facturada y entregada.", tone: "gold" });
+  function runStep(step: Pending) {
+    setFilter(noFilter);
+    openQuote(GUIDED);
+    if (step === "aceptar") {
+      if (!isSale(guided)) accept(GUIDED);
+      return;
     }
+    const done = { cobrar: isPaid(state, guided), facturar: isInvoiced(guided), entregar: isDelivered(guided) }[step];
+    if (!done) openDialog({ kind: step, folio: GUIDED });
   }
 
   function reset() {
     dispatch({ type: "reiniciar" });
-    setSelected(FIRST);
     setDialog(null);
-    setToasts([]);
-    setQuery("");
-    setMobileView("list");
-    setTouched(false);
+    setFilter(noFilter);
+    setSilent(false);
+    openQuote(GUIDED);
+    notify("Demo reiniciado");
   }
 
-  function select(folio: string) {
-    setSelected(folio);
-    setMobileView("detail");
-  }
-
-  const open = dialog ? state.quotes.find((q) => q.folio === dialog.folio) : null;
-  const accepted = quote.status === "aceptada";
-  const cobroState = cobro(quote);
-  const entregaState = entrega(quote);
+  const ActiveScreen = screens[screen];
+  const quote = dialog && "folio" in dialog ? state.quotes.find((q) => q.folio === dialog.folio) : undefined;
+  const close = () => setDialog(null);
 
   return (
-    <div
-      role="region"
-      aria-label="Demo interactiva de Caudal"
-      // Sample data: keep fictional clients out of search snippets.
-      data-nosnippet
-      className="overflow-hidden rounded-2xl bg-white font-app text-[12px] leading-snug tracking-[-0.011em] text-app-ink tabular-nums shadow-[0_50px_120px_-50px_rgba(17,40,17,0.55),0_0_0_1px_rgba(17,17,17,0.08)]"
+    <DemoContext.Provider
+      value={{
+        state,
+        dispatch,
+        screen,
+        go,
+        selected,
+        openQuote,
+        closeQuote: () => setSelected(null),
+        filter,
+        setFilter,
+        openDialog,
+        accept,
+        notify,
+        silent,
+      }}
     >
-      {/* Window chrome */}
-      <div className="flex items-center gap-3 border-b border-black/[0.06] bg-[#f7f6f2] px-4 py-2.5">
-        <div className="flex gap-1.5" aria-hidden>
-          <span className="size-3 rounded-full bg-[#ff5f57]" />
-          <span className="size-3 rounded-full bg-[#febc2e]" />
-          <span className="size-3 rounded-full bg-[#28c840]" />
-        </div>
-        <p className="mx-auto hidden text-[12px] font-medium text-app-muted sm:block">Caudal · Cotizaciones</p>
-        <div className="ml-auto flex items-center gap-2 sm:ml-0">
-          <span className="rounded-full bg-app-gold-50 px-2 py-0.5 text-[10.5px] font-medium text-app-gold-700">
-            Datos de ejemplo
-          </span>
-          <button
-            type="button"
-            onClick={reset}
-            className="inline-flex h-7 items-center gap-1.5 rounded-lg px-2 text-[11.5px] font-medium text-app-muted transition-colors hover:bg-black/5 hover:text-app-ink"
-          >
-            <RotateCcw className="size-3.5" aria-hidden />
-            Reiniciar
-          </button>
-        </div>
-      </div>
-
-      <div className="relative flex h-[680px] md:h-[640px]">
-        {/* Sidebar */}
-        <aside className="hidden w-[196px] shrink-0 flex-col border-r border-black/[0.06] bg-[#fbfbfa] px-3 py-4 lg:flex">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/caudal-wordmark.svg" alt="" className="ml-2 h-5 w-auto self-start" />
-          <nav aria-label="Módulos de la demo" className="mt-6 space-y-0.5">
-            {nav.map((item) => (
-              <div
-                key={item.label}
-                aria-current={item.active ? "page" : undefined}
-                className={cn(
-                  "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12.5px]",
-                  item.active ? "bg-app-green-50 font-medium text-app-primary" : "text-app-muted",
-                )}
-              >
-                <item.icon className="size-4" aria-hidden />
-                {item.label}
-                {item.badge && tally[item.badge] > 0 ? (
-                  <span
-                    key={tally[item.badge]}
+      {/* data-nosnippet: los registros son de ejemplo y no deben salir en buscadores. */}
+      <div data-nosnippet className="@container/demo overflow-hidden rounded-xl border border-input bg-background">
+        <div className="flex flex-col gap-x-6 gap-y-2.5 border-b px-3 py-3 @sm/demo:px-4 @3xl/demo:flex-row @3xl/demo:items-center @3xl/demo:justify-between @3xl/demo:px-5">
+          <p aria-live="polite" className="text-[13px] text-pretty">
+            {hint}
+          </p>
+          <div className="flex items-center justify-between gap-2 @sm/demo:gap-4 @3xl/demo:shrink-0 @3xl/demo:justify-end">
+            <ol aria-label={`Recorrido de la venta ${GUIDED}`} className="flex items-center gap-3 @sm/demo:gap-4 @lg/demo:gap-5">
+              {steps.map((step) => (
+                <li key={step.key}>
+                  <button
+                    type="button"
+                    disabled={step.key !== "aceptar" && !isSale(guided)}
+                    onClick={() => runStep(step.key)}
+                    aria-current={next === step.key ? "step" : undefined}
                     className={cn(
-                      "ml-auto rounded-full px-1.5 text-[10px] font-semibold animate-in zoom-in-75 duration-300",
-                      item.active ? "bg-app-primary text-white" : "bg-app-fill text-app-ink",
+                      "estado h-8 rounded-sm text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      step.done ? "estado-completo" : next === step.key ? "estado-firme font-medium underline underline-offset-4" : "estado-inicial",
                     )}
                   >
-                    {tally[item.badge]}
-                  </span>
-                ) : null}
-              </div>
-            ))}
-          </nav>
-          <div className="mt-auto flex items-center gap-2 rounded-xl bg-white px-2.5 py-2 ring-1 ring-black/[0.06]">
-            <span className="grid size-7 place-items-center rounded-full bg-app-primary text-[10px] font-semibold text-white">
-              TÚ
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-[12px] font-medium">Tu distribuidora</p>
-              <p className="text-[10.5px] text-app-muted">Administrador</p>
-            </div>
-          </div>
-        </aside>
-
-        <div className="flex min-w-0 flex-1 flex-col">
-          {/* Counters */}
-          <div className="grid grid-cols-2 gap-2 border-b border-black/[0.06] p-3 md:grid-cols-4">
-            <Counter label="Por aceptar" value={tally.porAceptar} icon={Send} tone="bg-app-gold-50 text-app-gold-700" />
-            <Counter label="Por cobrar" value={tally.porCobrar} icon={CircleDollarSign} tone="bg-app-green-50 text-app-accent" />
-            <Counter label="Por facturar" value={tally.porFacturar} icon={FileCheck2} tone="bg-app-green-100 text-app-primary-hover" />
-            <Counter label="Por entregar" value={tally.porEntregar} icon={Truck} tone="bg-app-green-200/70 text-app-primary" />
-          </div>
-
-          <div className="flex min-h-0 flex-1">
-            {/* Quote list */}
-            <div
-              className={cn(
-                "min-h-0 w-full shrink-0 flex-col border-r border-black/[0.06] md:flex md:w-[300px]",
-                mobileView === "list" ? "flex" : "hidden",
-              )}
+                    {step.label}
+                    {step.done ? <span className="sr-only"> (listo)</span> : null}
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <button
+              type="button"
+              onClick={reset}
+              className="inline-flex h-8 min-w-6 items-center justify-center gap-1.5 rounded-md text-[13px] text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <div className="p-3 pb-2">
-                <label className="flex h-9 items-center gap-2 rounded-xl bg-app-fill px-3 text-app-muted focus-within:ring-2 focus-within:ring-app-accent/60">
-                  <Search className="size-3.5 shrink-0" aria-hidden />
-                  <span className="sr-only">Buscar cotizaciones</span>
-                  <input
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                    placeholder="Buscar por folio o cliente…"
-                    className="w-full bg-transparent text-[12.5px] text-app-ink outline-none placeholder:text-app-faint"
-                  />
-                </label>
-              </div>
-              <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2 pb-3">
-                {visible.map((q) => (
-                  <li key={q.folio}>
+              <RotateCcw className="size-3.5" aria-hidden />
+              <span className="sr-only @md/demo:not-sr-only">Reiniciar</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="relative flex h-[640px] @3xl/demo:h-[660px]">
+          <nav aria-label="Pantallas del demo" className="hidden w-[196px] shrink-0 flex-col border-r px-3 pt-4 pb-3 @3xl/demo:flex">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/caudal-wordmark.svg" alt="" width={75} height={28} className="mb-4 ml-2.5 h-7 w-auto self-start" />
+            <ul className="flex-1 space-y-0.5">
+              {nav.map(({ screen: target, label, icon: Icon, gap }) => {
+                const active = target === screen;
+                return (
+                  <li key={target} className={cn(gap && "pt-3")}>
                     <button
                       type="button"
-                      aria-pressed={q.folio === quote.folio}
-                      onClick={() => select(q.folio)}
+                      aria-current={active ? "page" : undefined}
+                      onClick={() => go(target)}
                       className={cn(
-                        "w-full rounded-xl px-3 py-2.5 text-left transition-colors",
-                        q.folio === quote.folio ? "bg-app-green-50 ring-1 ring-app-green-100" : "hover:bg-app-fill",
+                        "flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-[13px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        active ? "bg-muted font-medium" : "text-muted-foreground hover:bg-muted hover:text-foreground",
                       )}
                     >
-                      <span className="flex items-center justify-between gap-2">
-                        <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-app-primary">
-                          {q.folio}
-                          {!touched && q.folio === FIRST ? (
-                            <span className="relative flex size-2" aria-hidden>
-                              <span className="absolute inline-flex size-full animate-ping rounded-full bg-app-accent opacity-60" />
-                              <span className="relative inline-flex size-2 rounded-full bg-app-accent" />
-                            </span>
-                          ) : null}
-                        </span>
-                        <span className="text-[12px] font-semibold">{money(total(q))}</span>
-                      </span>
-                      <span className="mt-0.5 block truncate text-[11.5px] text-app-muted">{q.client}</span>
-                      <span className="mt-1.5 flex items-center justify-between">
-                        <StatusChip quote={q} />
-                        <Trackers quote={q} />
-                      </span>
+                      <Icon className="size-[17px]" strokeWidth={active ? 2 : 1.6} aria-hidden />
+                      {label}
                     </button>
                   </li>
-                ))}
-                {visible.length === 0 ? (
-                  <li className="px-3 py-6 text-center text-[12px] text-app-muted">Sin resultados</li>
-                ) : null}
-              </ul>
+                );
+              })}
+            </ul>
+            <div className="flex items-center gap-2 pl-1.5">
+              <span aria-hidden className="grid size-7 place-items-center rounded-full bg-secondary text-xs font-medium">A</span>
+              <span className="flex-1 text-[13px]">@ana</span>
+              <SilentButton silent={silent} onToggle={() => setSilent((value) => !value)} />
             </div>
+          </nav>
 
-            {/* Quote detail */}
-            <div
-              className={cn(
-                "min-h-0 min-w-0 flex-1 overflow-y-auto md:block",
-                mobileView === "detail" ? "block" : "hidden",
-              )}
-            >
-              <div className="p-4 md:p-5">
-                <button
-                  type="button"
-                  onClick={() => setMobileView("list")}
-                  className="mb-3 inline-flex items-center gap-1 text-[12px] font-medium text-app-accent md:hidden"
-                >
-                  <ChevronLeft className="size-3.5" aria-hidden /> Cotizaciones
-                </button>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-[19px] font-semibold tracking-[-0.02em]">{quote.folio}</h3>
-                  <StatusChip quote={quote} />
-                </div>
-                <p className="mt-1 text-[12px] text-app-muted">
-                  {quote.client} · {quote.date} · {money(total(quote))} MXN
-                </p>
-
-                {completada(quote) ? (
-                  <div className="mt-4 flex items-center gap-3 rounded-xl bg-app-gold-50 px-3.5 py-3 ring-1 ring-app-gold-100 animate-in zoom-in-95 fade-in duration-500">
-                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-app-gold-100 text-app-gold-700">
-                      <Sparkles className="size-4" aria-hidden />
-                    </span>
-                    <div>
-                      <p className="text-[13px] font-semibold text-app-gold-700">Venta completada</p>
-                      <p className="text-[11.5px] text-app-gold-700/80">Cobrada, facturada y entregada. Nada quedó en el aire.</p>
-                    </div>
-                  </div>
-                ) : (
-                  <p className="mt-4 flex items-start gap-2 rounded-xl bg-[#f3f8f5] px-3 py-2.5 text-[12px] text-app-primary">
-                    <Lightbulb className="mt-px size-3.5 shrink-0 text-app-accent" aria-hidden />
-                    <span key={nextStep(quote)} className="animate-in fade-in duration-500">
-                      {nextStep(quote)}
-                    </span>
-                  </p>
-                )}
-
-                {/* Main actions */}
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {quote.status === "borrador" ? (
-                    <PrimaryButton
-                      onClick={() =>
-                        act(
-                          { type: "enviar", folio: quote.folio },
-                          { title: `${quote.folio} enviada`, detail: "El PDF salió por correo al cliente.", tone: "green" },
-                        )
-                      }
-                    >
-                      <Send className="size-3.5" aria-hidden /> Enviar al cliente
-                    </PrimaryButton>
-                  ) : null}
-                  {quote.status === "enviada" ? (
-                    <PrimaryButton
-                      onClick={() =>
-                        act(
-                          { type: "aceptar", folio: quote.folio },
-                          {
-                            title: `${quote.folio} aceptada · stock apartado`,
-                            detail: `${pieces(quote)} piezas, primero lo que caduca antes.`,
-                            tone: "green",
-                          },
-                        )
-                      }
-                    >
-                      <Check className="size-3.5" aria-hidden /> Marcar aceptada
-                    </PrimaryButton>
-                  ) : null}
-                  {accepted && !completada(quote) ? (
-                    <>
-                      {cobroState === "hecho" ? (
-                        <GhostButton disabled className="gap-1.5 text-app-primary">
-                          <Check className="size-3.5" aria-hidden /> Cobrada
-                        </GhostButton>
-                      ) : (
-                        <PrimaryButton onClick={() => setDialog({ kind: "cobro", folio: quote.folio })}>
-                          <CircleDollarSign className="size-3.5" aria-hidden />
-                          {cobroState === "parcial" ? "Registrar abono" : "Registrar cobro"}
-                        </PrimaryButton>
-                      )}
-                      {facturada(quote) ? (
-                        <GhostButton disabled className="gap-1.5 text-app-primary">
-                          <Check className="size-3.5" aria-hidden /> Facturada
-                        </GhostButton>
-                      ) : (
-                        <PrimaryButton onClick={() => setDialog({ kind: "factura", folio: quote.folio })}>
-                          <FileCheck2 className="size-3.5" aria-hidden /> Facturar
-                        </PrimaryButton>
-                      )}
-                      {entregaState === "hecho" ? (
-                        <GhostButton disabled className="gap-1.5 text-app-primary">
-                          <Check className="size-3.5" aria-hidden /> Entregada
-                        </GhostButton>
-                      ) : (
-                        <PrimaryButton onClick={() => setDialog({ kind: "entrega", folio: quote.folio })}>
-                          <Truck className="size-3.5" aria-hidden />
-                          {entregaState === "parcial" ? "Entregar resto" : "Entregar"}
-                        </PrimaryButton>
-                      )}
-                    </>
-                  ) : null}
-                </div>
-
-                {/* Alerts, as the app shows them above a quote */}
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {accepted && facturada(quote) && cobroState !== "hecho" ? (
-                    <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10.5px] font-medium text-app-amber">
-                      Facturada pero NO cobrada
-                    </span>
-                  ) : null}
-                  {cobroState === "parcial" ? (
-                    <span className="rounded-full bg-app-gold-50 px-2 py-0.5 text-[10.5px] font-medium text-app-gold-700">
-                      Saldo pendiente: {money(balance(quote))}
-                    </span>
-                  ) : null}
-                  {quote.invoice?.complement === "pendiente" ? (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        act(
-                          { type: "complemento", folio: quote.folio },
-                          { title: "Complemento de pago timbrado", detail: `Ligado a la factura ${quote.invoice?.serie}.`, tone: "green" },
-                        )
-                      }
-                      className="rounded-full bg-amber-50 px-2 py-0.5 text-[10.5px] font-medium text-app-amber ring-1 ring-amber-200 transition-colors hover:bg-amber-100"
-                    >
-                      Complemento de pago pendiente · a más tardar el {complementDeadline} · Timbrar ahora
-                    </button>
-                  ) : null}
-                </div>
-
-                {/* Cobro, factura y entrega, tracked separately */}
-                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
-                  <TrackerCard
-                    icon={CircleDollarSign}
-                    title="Cobro"
-                    active={accepted}
-                    state={!accepted ? "—" : cobroState === "hecho" ? "Cobrada" : cobroState === "parcial" ? "Parcial" : "Pendiente"}
-                    detail={!accepted ? "Se activa al aceptar" : cobroState === "hecho" ? `Pagado ${money(quote.paid)}` : `Saldo ${money(balance(quote))}`}
-                  />
-                  <TrackerCard
-                    icon={FileCheck2}
-                    title="Factura"
-                    active={accepted}
-                    state={!accepted ? "—" : quote.invoice ? "Timbrada" : "Pendiente"}
-                    detail={
-                      !accepted
-                        ? "Se activa al aceptar"
-                        : quote.invoice
-                          ? `${quote.invoice.serie} · ${quote.invoice.method} · ${quote.invoice.uuid.slice(0, 8)}…`
-                          : "Sin CFDI"
-                    }
-                  />
-                  <TrackerCard
-                    icon={Truck}
-                    title="Entrega"
-                    active={accepted}
-                    state={!accepted ? "—" : entregaState === "hecho" ? "Entregada" : entregaState === "parcial" ? "Parcial" : "Pendiente"}
-                    detail={
-                      !accepted
-                        ? "Se activa al aceptar"
-                        : `${deliveredPieces(quote)}/${pieces(quote)} piezas${quote.shipment ? ` · ${quote.shipment.carrier}` : ""}`
-                    }
-                  />
-                </div>
-
-                {/* Products */}
-                <div className="mt-4 overflow-hidden rounded-xl ring-1 ring-black/[0.06]">
-                  <table className="w-full text-left">
-                    <thead className="bg-app-fill text-[10.5px] text-app-muted">
-                      <tr>
-                        <th scope="col" className="px-3 py-2 font-medium">Descripción</th>
-                        <th scope="col" className="px-2 py-2 text-right font-medium">Cant.</th>
-                        <th scope="col" className="px-3 py-2 text-right font-medium">Importe</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-black/[0.05]">
-                      {quote.lines.map((line, i) => (
-                        <tr key={line.ref}>
-                          <td className="px-3 py-2">
-                            <p className="text-[12px] font-medium">{line.name}</p>
-                            <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10.5px] text-app-muted">
-                              <span className="font-mono">{line.ref}</span>
-                              {accepted ? (
-                                <span className="rounded-md bg-app-green-50 px-1.5 py-px font-mono text-app-primary">
-                                  {line.lot.startsWith("SN") ? line.lot : `Lote ${line.lot}`}
-                                </span>
-                              ) : null}
-                              {accepted && quote.delivered[i] > 0 ? (
-                                <span className="text-app-accent">
-                                  {quote.delivered[i]}/{line.qty} entregado
-                                </span>
-                              ) : null}
-                            </p>
-                          </td>
-                          <td className="px-2 py-2 text-right text-[12px]">{line.qty}</td>
-                          <td className="px-3 py-2 text-right text-[12px]">{money(line.qty * line.price)}</td>
-                        </tr>
+          <div className="flex min-w-0 flex-1 flex-col">
+            <div className="min-h-0 flex-1">
+              <ActiveScreen />
+            </div>
+            <nav aria-label="Pantallas del demo" className="relative grid grid-cols-4 border-t @3xl/demo:hidden">
+              {more ? (
+                <div className="absolute inset-x-0 bottom-full z-20 border-t bg-background px-3 py-3">
+                  <ul className="grid grid-cols-2 gap-1">
+                    {nav
+                      .filter((item) => !phoneTabs.includes(item.screen))
+                      .map(({ screen: target, label, icon: Icon }) => (
+                        <li key={target}>
+                          <button
+                            type="button"
+                            onClick={() => go(target)}
+                            className={cn("flex h-11 w-full items-center gap-2.5 rounded-md px-2.5 text-[14px]", target === screen && "bg-muted font-medium")}
+                          >
+                            <Icon className="size-[18px]" strokeWidth={1.6} aria-hidden />
+                            {label}
+                          </button>
+                        </li>
                       ))}
-                    </tbody>
-                  </table>
-                  <dl className="space-y-1 border-t border-black/[0.06] bg-[#fcfcfb] px-3 py-2.5 text-[12px]">
-                    <div className="flex justify-between text-app-muted">
-                      <dt>Subtotal</dt>
-                      <dd>{money(subtotal(quote))}</dd>
-                    </div>
-                    <div className="flex justify-between text-app-muted">
-                      <dt>IVA (16%)</dt>
-                      <dd>{money(iva(quote))}</dd>
-                    </div>
-                    <div className="flex justify-between text-[13px] font-semibold">
-                      <dt>Total</dt>
-                      <dd>{money(total(quote))}</dd>
-                    </div>
-                  </dl>
+                  </ul>
                 </div>
-              </div>
-            </div>
+              ) : null}
+              {nav
+                .filter((item) => phoneTabs.includes(item.screen))
+                .map(({ screen: target, label, icon: Icon }) => (
+                  <PhoneTab key={target} label={label} icon={Icon} active={!more && target === screen} onClick={() => go(target)} />
+                ))}
+              <PhoneTab
+                label="Más"
+                icon={Ellipsis}
+                expanded={more}
+                active={more || !phoneTabs.includes(screen)}
+                onClick={() => setMore((value) => !value)}
+              />
+            </nav>
+          </div>
+
+          {dialog?.kind === "nueva" ? <NewQuoteDialog onClose={close} /> : null}
+          {dialog?.kind === "estados" ? <StatementsDialog onClose={close} /> : null}
+          {quote && dialog?.kind === "cobrar" ? <PaymentDialog quote={quote} onClose={close} /> : null}
+          {quote && dialog?.kind === "facturar" ? <InvoiceDialog quote={quote} onClose={close} /> : null}
+          {quote && dialog?.kind === "entregar" ? <DeliveryDialog quote={quote} onClose={close} /> : null}
+
+          <div role="status" className="pointer-events-none absolute inset-x-3 bottom-[4.5rem] z-40 flex justify-center @3xl/demo:bottom-5">
+            {toast ? (
+              <p
+                key={toast.id}
+                className="flex animate-in items-center gap-2 rounded-md border border-input bg-background px-3.5 py-2 text-[13px] duration-200 ease-salida fade-in slide-in-from-bottom-2"
+              >
+                <Check className="size-3.5 shrink-0" aria-hidden />
+                {toast.message}
+              </p>
+            ) : null}
           </div>
         </div>
-
-        {/* Toasts */}
-        <div
-          aria-live="polite"
-          className="pointer-events-none absolute inset-x-0 bottom-4 z-20 flex flex-col items-center gap-2 px-4 md:right-5 md:left-auto md:items-end md:px-0"
-        >
-          {toasts.map((item) => (
-            <div
-              key={item.id}
-              className={cn(
-                "flex max-w-sm items-center gap-2.5 rounded-xl px-3.5 py-2.5 shadow-lg animate-in fade-in slide-in-from-bottom-2 duration-300",
-                item.tone === "gold" ? "bg-app-gold-100 text-app-gold-700" : "bg-app-primary text-white",
-              )}
-            >
-              {item.tone === "gold" ? (
-                <Sparkles className="size-4 shrink-0" aria-hidden />
-              ) : (
-                <PackageCheck className="size-4 shrink-0 text-app-green-200" aria-hidden />
-              )}
-              <div>
-                <p className="text-[12px] font-semibold">{item.title}</p>
-                <p className={cn("text-[11px]", item.tone === "gold" ? "text-app-gold-700/80" : "text-white/70")}>
-                  {item.detail}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Dialogs */}
-        {dialog?.kind === "cobro" && open ? (
-          <CobroDialog
-            quote={open}
-            onClose={() => setDialog(null)}
-            onConfirm={(amount) =>
-              act(
-                { type: "cobrar", folio: open.folio, amount },
-                {
-                  title: `Cobro registrado · ${money(amount)}`,
-                  detail: `Saldo pendiente ${money(Math.max(0, balance(open) - amount))}.`,
-                  tone: "green",
-                },
-              )
-            }
-          />
-        ) : null}
-        {dialog?.kind === "factura" && open ? (
-          <FacturaDialog
-            quote={open}
-            onClose={() => setDialog(null)}
-            onConfirm={(method, usage) =>
-              act(
-                { type: "facturar", folio: open.folio, method, usage },
-                { title: "CFDI timbrado", detail: `${open.folio} · ${method} · listo para enviar al cliente.`, tone: "green" },
-              )
-            }
-          />
-        ) : null}
-        {dialog?.kind === "entrega" && open ? (
-          <EntregaDialog
-            quote={open}
-            onClose={() => setDialog(null)}
-            onConfirm={(quantities, shipment) => {
-              const sent = quantities.reduce((sum, n) => sum + n, 0);
-              act(
-                { type: "entregar", folio: open.folio, quantities, shipment },
-                {
-                  title: `Entrega registrada · ${deliveredPieces(open) + sent}/${pieces(open)} con lote`,
-                  detail: shipment.kind === "envio" ? `${shipment.carrier} · guía ${shipment.tracking}` : "Entrega local",
-                  tone: "green",
-                },
-              );
-            }}
-          />
-        ) : null}
       </div>
-    </div>
+    </DemoContext.Provider>
+  );
+}
+
+function SilentButton({ silent, onToggle }: { silent: boolean; onToggle: () => void }) {
+  const Icon = silent ? EyeOff : Eye;
+  return (
+    <button
+      type="button"
+      aria-pressed={silent}
+      aria-label="Ocultar los montos"
+      title="Ocultar los montos"
+      onClick={onToggle}
+      className="grid size-8 place-items-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <Icon className="size-4" aria-hidden />
+    </button>
+  );
+}
+
+function PhoneTab({
+  label,
+  icon: Icon,
+  active,
+  expanded,
+  onClick,
+}: {
+  label: string;
+  icon: typeof FileText;
+  active: boolean;
+  expanded?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-current={active && expanded === undefined ? "page" : undefined}
+      aria-expanded={expanded}
+      onClick={onClick}
+      className={cn(
+        "flex h-14 flex-col items-center justify-center gap-1 text-[11px] outline-none focus-visible:bg-muted",
+        active ? "font-medium" : "text-muted-foreground",
+      )}
+    >
+      <Icon className="size-[19px]" strokeWidth={active ? 2 : 1.6} aria-hidden />
+      {label}
+    </button>
   );
 }
