@@ -1,66 +1,80 @@
-import { balance, clientOf, initialState, isPending } from "@/components/crm-demo/model";
+"use client";
+
+import { useRef, useState } from "react";
+import { Cobro } from "@/components/fichas/cobrar";
 import { Section } from "@/components/landing/section";
-import { collections } from "@/lib/collections";
+import { collections, type CollectionKey } from "@/lib/collections";
 import { cn } from "@/lib/utils";
 
-const pesos = new Intl.NumberFormat("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-/** What the demo company is owed, so the page and the demo never disagree. */
-function receivables() {
-  const state = initialState();
-  return state.quotes
-    .filter((quote) => isPending(state, quote, "cobrar"))
-    .map((quote) => ({
-      client: clientOf(quote).name,
-      age: quote.invoice?.age ?? null,
-      due: balance(state, quote),
-    }))
-    .sort((a, b) => (b.age ?? -1) - (a.age ?? -1));
-}
-
-/** How Caudal collects: who owes, on the left; every way to get paid, on the right. */
+/** How Caudal collects: pick a way to get paid and see what the system does with it. */
 export function Collections() {
-  const rows = receivables();
+  const [kind, setKind] = useState<CollectionKey>("vencido");
+  const list = useRef<HTMLUListElement>(null);
+  const current = collections.find((row) => row.key === kind) ?? collections[0];
+
+  function pick(key: CollectionKey, button: HTMLElement) {
+    setKind(key);
+    // On phones the choices are a strip: bring the chosen one to the middle.
+    const strip = list.current;
+    if (strip && strip.scrollWidth > strip.clientWidth) {
+      strip.scrollTo({ left: button.offsetLeft - (strip.clientWidth - button.offsetWidth) / 2, behavior: "smooth" });
+    }
+  }
+
   return (
-    <Section id="cobranza" phrase="Sepa quién le debe, cuánto y desde cuándo.">
-      <div className="gap-x-14 lg:grid lg:grid-cols-[42fr_58fr] lg:gap-x-0">
-        {/* Example data: keep it out of search snippets. */}
-        <div data-nosnippet className="mb-14 lg:mb-0 lg:pr-14">
-          <div className="lg:sticky lg:top-28">
-            <p className="text-sm text-muted-foreground">Por cobrar, con datos de ejemplo</p>
-            <p className="mt-1 font-display text-[clamp(2.75rem,2rem+2.4vw,4rem)] leading-tight font-light tracking-[-0.035em] tabular-nums">
-              ${pesos.format(rows.reduce((sum, row) => sum + row.due, 0))}
-            </p>
-            <table className="mt-5 w-full border-y text-[15px]">
-              <thead>
-                <tr className="border-b text-left text-sm text-muted-foreground [&>th]:py-2 [&>th]:font-normal">
-                  <th>Cliente</th>
-                  <th>Hace</th>
-                  <th className="text-right">Saldo</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y tabular-nums [&_td]:py-3 [&_td]:align-top">
-                {rows.map((row) => (
-                  <tr key={row.client}>
-                    <td className="pr-3">{row.client}</td>
-                    <td className={cn("pr-3 whitespace-nowrap", (row.age ?? 0) > 30 && "font-medium")}>
-                      {row.age === null ? "Sin factura" : `${row.age} días`}
-                    </td>
-                    <td className="text-right whitespace-nowrap">${pesos.format(row.due)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+    <Section
+      id="cobranza"
+      phrase="Sepa quién le debe, cuánto y desde cuándo."
+      intro={<p>Elija cómo le pagan y vea qué hace Caudal con cada cobro.</p>}
+    >
+      <div className="ficha overflow-hidden rounded-2xl bg-yodo lg:grid lg:grid-cols-[42fr_58fr]">
+        <div className="lg:p-8 lg:pr-4">
+          <ul
+            ref={list}
+            className="relative flex gap-2 overflow-x-auto px-5 pt-5 pb-1 [scrollbar-width:none] sm:px-7 sm:pt-7 lg:block lg:p-0"
+          >
+            {collections.map((row) => {
+              const active = row.key === kind;
+              return (
+                <li key={row.key} className="shrink-0 lg:border-b lg:last:border-b-0">
+                  <button
+                    type="button"
+                    aria-pressed={active}
+                    onClick={(event) => pick(row.key, event.currentTarget)}
+                    className={cn(
+                      "rounded-full border border-foreground/35 px-4 text-[15px] whitespace-nowrap outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring max-lg:h-11",
+                      "lg:w-full lg:rounded-sm lg:border-0 lg:px-0 lg:py-3.5 lg:text-left lg:font-display lg:text-[1.5rem] lg:leading-snug lg:font-light lg:tracking-[-0.02em] lg:whitespace-normal",
+                      active
+                        ? "max-lg:bg-foreground max-lg:text-background"
+                        : "lg:text-muted-foreground lg:hover:text-foreground",
+                    )}
+                  >
+                    <span className="lg:hidden">{row.short}</span>
+                    <span className="max-lg:hidden">{row.term}</span>
+                  </button>
+                  <div
+                    className={cn(
+                      "hidden transition-[grid-template-rows,opacity] duration-400 ease-salida lg:grid",
+                      active ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+                    )}
+                  >
+                    <p className="overflow-hidden text-[1.0625rem] leading-[1.55]">
+                      <span className="block max-w-[27em] pb-5">{row.detail}</span>
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+        <div className="p-5 pt-4 sm:p-7 sm:pt-5 lg:flex lg:min-h-[560px] lg:flex-col lg:justify-center lg:p-10">
+          <p aria-live="polite" className="mb-4 min-h-[4.8em] text-[1.0625rem] leading-[1.55] text-pretty sm:min-h-0 lg:hidden">
+            {current.detail}
+          </p>
+          <div className="max-lg:min-h-[430px]">
+            <Cobro kind={kind} />
           </div>
         </div>
-        <dl className="border-b">
-          {collections.map((row) => (
-            <div key={row.term} className="border-t py-5 md:py-6">
-              <dt className="font-display text-[1.625rem] leading-snug font-light tracking-[-0.02em]">{row.term}</dt>
-              <dd className="cuerpo mt-1 max-w-[36em] text-muted-foreground">{row.detail}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
     </Section>
   );

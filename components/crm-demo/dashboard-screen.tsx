@@ -6,6 +6,7 @@ import {
   balance,
   clientOf,
   costOf,
+  initialState,
   isPending,
   isSale,
   statusOf,
@@ -116,7 +117,20 @@ const series = [
   { key: "compras", name: "Compras", stroke: "stroke-foreground", width: 1.5, dash: "2 4" },
 ] as const;
 type Key = (typeof series)[number]["key"];
+export type SeriesKey = Key;
 const TOP = 150000;
+
+/** El total de cada mes para la ficha del Dashboard: la misma información, sin el acumulado. */
+export function monthlyTotals() {
+  const state = initialState();
+  const names = ["julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  const december = { ventas: sales(state), ingresos: income(state), compras: purchases };
+  return names.map((name, i) => {
+    const partial = i === names.length - 1;
+    const at = (key: Key) => (partial ? december[key] : totals[key][i]);
+    return { name, partial, ventas: at("ventas"), ingresos: at("ingresos"), compras: at("compras") };
+  });
+}
 
 function SalesChart({ december }: { december: Record<Key, number> }) {
   const { whole } = useMoney();

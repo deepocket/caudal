@@ -5,6 +5,8 @@
 export type ProductModule = {
   key: string;
   name: string;
+  /** What it solves, as the title of its card on the page. */
+  claim: string;
   /** What a distributor like ArtroConfort runs with it. */
   description: string;
   bullets: readonly string[];
@@ -14,6 +16,7 @@ export const productModules: readonly ProductModule[] = [
   {
     key: "inventario",
     name: "Productos e inventario",
+    claim: "La cámara lee la caja por usted.",
     description: "El catálogo con existencias, lote, caducidad y precio de venta de cada referencia.",
     bullets: [
       "La cámara del teléfono lee el código GS1 de la caja",
@@ -25,6 +28,7 @@ export const productModules: readonly ProductModule[] = [
   {
     key: "cotizaciones",
     name: "Cotizaciones y ventas",
+    claim: "Arme la cotización y vea el total al momento.",
     description: "Cada venta con su folio, desde que se envía hasta que se completa.",
     bullets: [
       "Plantillas para cotizar un sistema completo de una vez",
@@ -36,6 +40,7 @@ export const productModules: readonly ProductModule[] = [
   {
     key: "entregas",
     name: "Entregas",
+    claim: "Cada pieza sale con su lote y su número de guía.",
     description: "Qué falta entregar, con qué lote salió cada pieza y quién la recibió.",
     bullets: [
       "Entregas en partes: cuánto salió y cuánto falta",
@@ -46,6 +51,7 @@ export const productModules: readonly ProductModule[] = [
   {
     key: "facturacion",
     name: "Facturación",
+    claim: "Los errores salen antes de timbrar.",
     description: "El CFDI 4.0 sale de la venta, sin volver a capturar los datos del cliente.",
     bullets: [
       "Revisión antes de timbrar",
@@ -57,6 +63,7 @@ export const productModules: readonly ProductModule[] = [
   {
     key: "cobranza",
     name: "Cobranza",
+    claim: "Quién debe, cuánto y desde cuándo.",
     description: "Quién debe, cuánto y desde cuándo. Los estados de cuenta salen por correo.",
     bullets: [
       "Abonos con el saldo al momento",
@@ -68,6 +75,7 @@ export const productModules: readonly ProductModule[] = [
   {
     key: "compras",
     name: "Compras",
+    claim: "Suba la factura y las piezas entran a su inventario.",
     description: "Lo que se pidió, su número de guía y cuándo llega.",
     bullets: [
       "Suba el PDF de la factura y Caudal lee cada partida, aunque esté en inglés",
@@ -78,6 +86,7 @@ export const productModules: readonly ProductModule[] = [
   {
     key: "dashboard",
     name: "Dashboard y reportes",
+    claim: "Ventas, ingresos y compras del mes, en una pantalla.",
     description: "Ventas, ingresos, compras y margen en una pantalla.",
     bullets: [
       "Pendientes por facturar, cobrar y entregar",
@@ -88,6 +97,7 @@ export const productModules: readonly ProductModule[] = [
   {
     key: "equipo",
     name: "Tareas y notas",
+    claim: "Quién hace qué, y para cuándo.",
     description: "Quién hace qué y para cuándo, junto a la venta.",
     bullets: [
       "Tareas con responsable, fecha y archivos",
@@ -96,3 +106,9 @@ export const productModules: readonly ProductModule[] = [
     ],
   },
 ];
+
+export function productModule(key: string): ProductModule {
+  const found = productModules.find((module) => module.key === key);
+  if (!found) throw new Error(`Unknown product module: ${key}`);
+  return found;
+}

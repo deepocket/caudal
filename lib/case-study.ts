@@ -10,4 +10,8 @@ export const caseStudy = {
     value: "96 %",
     label: "de las partidas que tenía escritas a mano se ligaron solas a su producto del catálogo.",
   },
+  since: {
+    value: "Feb 2026",
+    label: "Desde entonces ArtroConfort opera con Caudal todos los días.",
+  },
 } as const;

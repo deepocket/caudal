@@ -4,8 +4,12 @@
 
 /* ArtroConfort Editorial: hoja blanca, una tinta verde y mucho aire. Son los
    mismos valores que usa el CRM (caudal-app, globals.css), para que la página y
-   el programa se vean como una sola cosa. No hay más colores: `warning` y
-   `destructive` solo avisan dentro del demo y en los errores del formulario. */
+   el programa se vean como una sola cosa. `warning` y `destructive` solo avisan
+   dentro del demo, en las fichas y en los errores del formulario.
+
+   Las fichas llevan cuatro colores planos, solo en esta página: salvia y menta
+   salen de la tinta, campo es el verde azulado de los campos quirúrgicos y yodo
+   el ámbar del antiséptico. Siempre como fondo de una ficha, nunca en texto. */
 
 @theme inline {
   --color-background: var(--background);
@@ -36,6 +40,10 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --ease-salida: cubic-bezier(0.23, 1, 0.32, 1);
+  --color-salvia: #e6efe0;
+  --color-menta: #cde2be;
+  --color-campo: #c3ddd8;
+  --color-yodo: #f1cf8e;
 }
 
 :root {
@@ -61,9 +69,10 @@
   --radius: 0.5rem;
 }
 
-/* La página es hoja blanca; el demo va sobre la tinta, para que se lea como un
-   programa y no como otra sección. `tinta` invierte los mismos valores y `hoja`
-   los regresa dentro de la ventana del CRM. No se usa en ningún otro lugar. */
+/* El demo va sobre la tinta a todo lo ancho, para que se lea como un programa y
+   no como otra sección: `tinta` invierte los mismos valores y nada más la usa.
+   `ficha` oscurece lo secundario para que se lea sobre color, y `hoja` regresa
+   los valores normales dentro de una ventana blanca. */
 @layer components {
   .tinta {
     --background: #1f3a1d;
@@ -73,6 +82,10 @@
     --ring: #ffffff;
     background: var(--background);
     color: var(--foreground);
+  }
+  .ficha {
+    --muted-foreground: #3a5535;
+    --border: rgb(31 58 29 / 0.2);
   }
   .hoja {
     --background: #ffffff;
@@ -143,6 +156,47 @@
   text-wrap: pretty;
 }
 
+/* El control que se desliza: una línea fina y un botón que se deja agarrar. */
+@layer components {
+  .deslizador {
+    appearance: none;
+    background: transparent;
+    outline: none;
+  }
+  .deslizador::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 4px;
+    background: linear-gradient(to right, var(--foreground) var(--avance), var(--secondary) var(--avance));
+  }
+  .deslizador::-moz-range-track {
+    height: 4px;
+    border-radius: 4px;
+    background: linear-gradient(to right, var(--foreground) var(--avance), var(--secondary) var(--avance));
+  }
+  .deslizador::-webkit-slider-thumb {
+    appearance: none;
+    width: 28px;
+    height: 28px;
+    margin-top: -12px;
+    border-radius: 999px;
+    border: 7px solid var(--foreground);
+    background: var(--color-yodo);
+  }
+  .deslizador::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    border: 7px solid var(--foreground);
+    background: var(--color-yodo);
+  }
+  .deslizador:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--ring);
+  }
+  .deslizador:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--ring);
+  }
+}
+
 /* El estado de un registro: un punto y su nombre, igual que en el CRM. Hueco al
    empezar, suave en curso, lleno cuando ya es firme y palomita al completarse. */
 @layer components {
@@ -177,6 +231,56 @@
   }
 }
 
+/* Lo que se mueve al bajar. Si el navegador no sabe ligar la animación al
+   desplazamiento, todo aparece en su lugar y no se pierde nada. */
+@keyframes entra {
+  from {
+    opacity: 0.25;
+    transform: translateY(3.5rem) scale(0.965);
+  }
+}
+@keyframes traza {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes lectura {
+  50% {
+    transform: translateY(5.5rem);
+  }
+}
+@keyframes avance {
+  from {
+    transform: scaleX(0);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .entra {
+      animation: entra linear both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 180px;
+    }
+    .dibujo :is(path, circle, ellipse, rect, line) {
+      stroke-dasharray: 1;
+      animation: traza linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 38%;
+    }
+  }
+}
+
+/* El detalle de una ficha se abre sobre la página, sin que el fondo se mueva. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog::backdrop {
+  background: rgb(31 58 29 / 0.45);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -185,7 +289,9 @@
   ::before,
   ::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
 }

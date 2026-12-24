@@ -31,19 +31,24 @@ Las visitas se cuentan con Vercel Web Analytics (`<Analytics />` en `app/layout.
 De arriba abajo:
 
 1. **Inicio con el demo** (`components/landing/hero.tsx` y `components/crm-demo/`): una frase, una descripción y el CRM para usarlo ahí mismo, con datos de ejemplo. El visitante acepta, entrega, factura y cobra la venta C-0771, y puede abrir cada pantalla del menú. Las reglas viven en `components/crm-demo/model.ts`.
-2. **Cómo funciona**: una venta en cinco pasos (`lib/flow-stages.ts`).
-3. **Cobranza**: quién debe y cada forma de cobrar (`lib/collections.ts`). La lista de saldos sale del mismo modelo que el demo.
-4. **Para quién** (`lib/audience.ts`).
-5. **ArtroConfort** (`lib/case-study.ts` y `lib/product-content.ts`): cómo la usa cada área. Cada renglón se abre y muestra lo que incluye.
+2. **Cómo funciona**: una venta en cinco pasos (`lib/flow-stages.ts`) que van llenando su expediente.
+3. **ArtroConfort** (`lib/case-study.ts` y `lib/product-content.ts`): una ficha por área (`components/fichas/`). Cada una es una prueba que funciona ahí mismo y, con el botón de la esquina, muestra lo que incluye. Entre ellas van dos cifras comprobadas de ArtroConfort.
+4. **Cobranza**: quién debe y cada forma de cobrar (`lib/collections.ts`); cada una abre su ficha (`components/fichas/cobrar.tsx`). Los saldos salen del mismo modelo que el demo.
+5. **Para quién** (`lib/audience.ts`): cuatro tarjetas con dibujo. En el celular se deslizan de lado.
 6. **Precios** (`lib/pricing.ts`), **preguntas** (`lib/faq.ts`) y **contacto** (ver abajo).
 
 Los datos del demo son ficticios: nunca clientes, médicos ni pacientes reales. Cada afirmación debe existir en el producto; lo planeado no se muestra. No se dice quién es el proveedor de una distribuidora ni cuánto le cuesta algo.
 
 ## Diseño
 
-La página usa el sistema editorial de ArtroConfort: hoja blanca, una sola tinta verde (`#1F3A1D`, y `#4F6B4A` para lo secundario), Inter Display Light para frases y cifras, Inter para el resto, y líneas delgadas en lugar de tarjetas, sombras o fondos. La frase va al margen izquierdo y el texto empieza al 42 % del ancho. Se le habla de usted al visitante.
+La página usa el sistema editorial de ArtroConfort: hoja blanca, una sola tinta verde (`#1F3A1D`, y `#4F6B4A` para lo secundario), Inter Display Light para frases y cifras, Inter para el resto, y líneas delgadas. La frase va al margen izquierdo y el texto empieza al 42 % del ancho. Se le habla de usted al visitante.
 
-La única excepción es el demo: va en una ventana blanca sobre una franja de tinta (`.tinta` y `.hoja` en `app/globals.css`), para que se lea como un programa y no como otra sección. Las instrucciones van en la franja; dentro de la ventana solo está el CRM. Ninguna otra parte de la página lleva fondo de color.
+Hay dos excepciones, solo para esta página:
+
+- **El demo** va en una ventana blanca sobre una franja de tinta (`.tinta` y `.hoja` en `app/globals.css`), para que se lea como un programa y no como otra sección. Las instrucciones van en la franja; dentro de la ventana solo está el CRM. Ninguna otra parte de la página lleva fondo de tinta.
+- **Las fichas** van sobre cuatro colores planos: salvia, menta, campo (el verde azulado de los campos quirúrgicos) y yodo. El color separa una ficha de otra; no significa nada más. Encima solo va la tinta verde o una ventana blanca.
+
+Las pruebas de las fichas corren solas una vez, cuando se ven en pantalla, y se detienen en cuanto alguien las toca (`useScript` en `hooks/use-in-view.ts`). Con «reducir movimiento» activado aparecen ya resueltas.
 
 Los colores y los estilos de texto están en `app/globals.css`; la estructura de las secciones, en `components/landing/section.tsx`. Dentro del demo, los estados usan los mismos puntos que el CRM (`.estado`). Si el CRM cambia de aspecto, el demo tiene que cambiar con él.
 
