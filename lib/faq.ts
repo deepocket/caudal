@@ -2,7 +2,7 @@
 // product does today. Shown on the page, in FAQPage structured data and in the
 // Markdown version agents read, so all three always match.
 
-import { pricingSummary } from "@/lib/pricing";
+import { includedSummary, pricingSummary } from "@/lib/pricing";
 
 export const faq = [
   {
@@ -47,5 +47,9 @@ export const faq = [
   {
     question: "¿Cuánto cuesta?",
     answer: `${pricingSummary} En la demo vemos cuál le conviene.`,
+  },
+  {
+    question: "¿Qué incluye cada plan?",
+    answer: includedSummary,
   },
 ] as const;

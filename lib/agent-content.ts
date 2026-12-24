@@ -3,7 +3,7 @@ import { caseStudy } from "@/lib/case-study";
 import { collections } from "@/lib/collections";
 import { faq } from "@/lib/faq";
 import { flowStages } from "@/lib/flow-stages";
-import { pricingSummary } from "@/lib/pricing";
+import { included, includedSummary, planLines, pricingSummary } from "@/lib/pricing";
 import { productModules } from "@/lib/product-content";
 import { hasPhone, site } from "@/lib/site";
 
@@ -52,7 +52,8 @@ export function llmsTxt() {
     "",
     "## Precios",
     "",
-    `- ${pricingSummary}`,
+    ...planLines.map((line) => `- ${line}`),
+    `- ${includedSummary}`,
     "",
     "## Preguntas frecuentes",
     "",
@@ -119,6 +120,12 @@ export function pageMarkdown() {
     "## Precios",
     "",
     pricingSummary,
+    "",
+    ...planLines.map((line) => `- ${line}`),
+    "",
+    "### En todos los planes",
+    "",
+    ...terms(included),
     "",
     "## Preguntas frecuentes",
     "",

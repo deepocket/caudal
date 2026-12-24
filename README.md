@@ -35,7 +35,8 @@ De arriba abajo:
 3. **ArtroConfort** (`lib/case-study.ts` y `lib/product-content.ts`): una ficha por área (`components/fichas/`). Cada una es una prueba que funciona ahí mismo y, con el botón de la esquina, muestra lo que incluye. Entre ellas van dos cifras comprobadas de ArtroConfort.
 4. **Cobranza**: quién debe y cada forma de cobrar (`lib/collections.ts`); cada una abre su ficha (`components/fichas/cobrar.tsx`). Los saldos salen del mismo modelo que el demo.
 5. **Para quién** (`lib/audience.ts`): cuatro tarjetas con dibujo. En el celular se deslizan de lado.
-6. **Precios** (`lib/pricing.ts`), **preguntas** (`lib/faq.ts`) y **contacto** (ver abajo).
+6. **Precios** (`lib/pricing.ts`): tres planes con sus límites y la lista de lo que traen todos. Los límites son los de la tabla `planes` de caudal-app; si cambian allá, se cambian aquí.
+7. **Preguntas** (`lib/faq.ts`) y **contacto** (ver abajo).
 
 Los datos del demo son ficticios: nunca clientes, médicos ni pacientes reales. Cada afirmación debe existir en el producto; lo planeado no se muestra. No se dice quién es el proveedor de una distribuidora ni cuánto le cuesta algo.
 

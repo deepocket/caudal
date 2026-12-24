@@ -62,15 +62,18 @@ export function structuredData() {
           geographicArea: mexico,
         },
         featureList: productModules.map((module) => `${module.name}: ${module.description}`),
-        // Monthly plans; the enterprise quote has no public price.
-        offers: pricing.plans.map((amount) => ({
+        // Monthly plans, before IVA; the enterprise quote has no public price.
+        offers: pricing.plans.map((plan) => ({
           "@type": "Offer",
-          price: String(amount),
+          name: plan.name,
+          description: `${plan.limits.join(". ")}.`,
+          price: String(plan.monthly),
           priceCurrency: pricing.currency,
           priceSpecification: {
             "@type": "UnitPriceSpecification",
-            price: String(amount),
+            price: String(plan.monthly),
             priceCurrency: pricing.currency,
+            valueAddedTaxIncluded: false,
             unitCode: "MON",
             billingDuration: "P1M",
           },
