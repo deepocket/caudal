@@ -346,13 +346,13 @@ export function guide(state: State): { steps: GuideStep[]; next: Pending | null;
   const next = steps.find((s) => !s.done)?.key ?? null;
   const hints: Record<Pending, string> = {
     aceptar: `El cliente dijo que sí. Marque la ${GUIDED} como aceptada.`,
-    entregar: "Las piezas ya salieron del inventario. Registre la entrega con su lote.",
+    entregar: "Ya salió del inventario. Registre la entrega con su lote.",
     facturar: "Falta la factura. Tímbrela desde la misma venta.",
-    cobrar: "Solo falta el dinero. Registre el cobro, completo o en abonos.",
+    cobrar: "Solo falta el dinero. Registre el cobro o un abono.",
   };
   return {
     steps,
     next,
-    hint: next ? hints[next] : "Venta completada: entregada, facturada y cobrada. Siga explorando.",
+    hint: next ? hints[next] : "Venta completada. Abra otra pantalla del menú.",
   };
 }

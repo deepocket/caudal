@@ -43,6 +43,8 @@ Los datos del demo son ficticios: nunca clientes, médicos ni pacientes reales. 
 
 La página usa el sistema editorial de ArtroConfort: hoja blanca, una sola tinta verde (`#1F3A1D`, y `#4F6B4A` para lo secundario), Inter Display Light para frases y cifras, Inter para el resto, y líneas delgadas en lugar de tarjetas, sombras o fondos. La frase va al margen izquierdo y el texto empieza al 42 % del ancho. Se le habla de usted al visitante.
 
+La única excepción es el demo: va en una ventana blanca sobre una franja de tinta (`.tinta` y `.hoja` en `app/globals.css`), para que se lea como un programa y no como otra sección. Las instrucciones van en la franja; dentro de la ventana solo está el CRM. Ninguna otra parte de la página lleva fondo de color.
+
 Los colores y los estilos de texto están en `app/globals.css`; la estructura de las secciones, en `components/landing/section.tsx`. Dentro del demo, los estados usan los mismos puntos que el CRM (`.estado`). Si el CRM cambia de aspecto, el demo tiene que cambiar con él.
 
 ## Formulario de contacto

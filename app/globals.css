@@ -61,6 +61,30 @@
   --radius: 0.5rem;
 }
 
+/* La página es hoja blanca; el demo va sobre la tinta, para que se lea como un
+   programa y no como otra sección. `tinta` invierte los mismos valores y `hoja`
+   los regresa dentro de la ventana del CRM. No se usa en ningún otro lugar. */
+@layer components {
+  .tinta {
+    --background: #1f3a1d;
+    --foreground: #ffffff;
+    --muted-foreground: #c8d3c5;
+    --border: rgb(255 255 255 / 0.22);
+    --ring: #ffffff;
+    background: var(--background);
+    color: var(--foreground);
+  }
+  .hoja {
+    --background: #ffffff;
+    --foreground: #1f3a1d;
+    --muted-foreground: #4f6b4a;
+    --border: hsl(110 12% 88%);
+    --ring: #1f3a1d;
+    background: var(--background);
+    color: var(--foreground);
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -76,6 +100,7 @@
   }
   ::selection {
     background: var(--secondary);
+    color: #1f3a1d;
   }
 }
 
